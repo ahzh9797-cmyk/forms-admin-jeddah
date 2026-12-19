@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import Form18Unified from './forms/Form18Unified'
+import Form18Paper from './forms/Form18Paper'
 import Form19 from './forms/Form19'
 import Form21 from './forms/Form21'
 import FormLeaveBalance from './forms/FormLeaveBalance'
@@ -12,13 +13,14 @@ import { LOGIN_REQUIRED } from './lib/auth'
 import { supabase } from './lib/supabase'
 
 const FORMS = [
-  { id: 'form18', number: '18', title: 'نموذج مساءلة تأخر / انصراف', description: 'مساءلة إلكترونية موحدة من الموظف حتى اعتماد المدير', icon: 'clock', component: Form18Unified },
+  { id: 'form18', number: '18', title: 'نموذج مساءلة تأخر / انصراف', description: 'تعبئة المساءلة إلكترونيًا مع توقيع الموظف واستدعاء توقيع المدير، ثم الطباعة', icon: 'clock', component: Form18Paper },
   { id: 'form19', number: '19', title: 'نموذج حسم ساعات التأخر', description: 'حساب وتوثيق حسم ساعات التأخر الشهرية', icon: 'hourglass', component: Form19 },
   { id: 'form21', number: '21', title: 'قرار حسم غياب', description: 'إصدار قرار رسمي لحسم أيام الغياب', icon: 'gavel', component: Form21 },
   { id: 'leave', number: null, title: 'نموذج ترصيد الإجازات', description: 'عرض رصيد الإجازات المتبقي للموظف', icon: 'calendar', component: FormLeaveBalance },
   { id: 'supervisor-faris', number: null, title: 'تصحيح مشرف في فارس', description: 'طلب تصحيح بيانات موظف في نظام فارس (مشرف)', icon: 'userEdit', component: FormSupervisorFaris },
   { id: 'manager-faris', number: null, title: 'تصحيح مدير في فارس', description: 'طلب تصحيح بيانات موظف في نظام فارس (مدير)', icon: 'shield', component: FormManagerFaris },
-  { id: 'electronic-statements', number: null, title: 'إدارة الإفادات الإلكترونية', description: 'إنشاء روابط الإفادات ومتابعة الردود والتوقيع الحي', icon: 'signature', component: ElectronicStatements },
+  // مخفية مؤقتًا: جداولها غير موجودة في قاعدة النماذج بعد (انظر supabase/PHASE3_DEPLOY.md)
+  { id: 'electronic-statements', number: null, title: 'إدارة الإفادات الإلكترونية', description: 'إنشاء روابط الإفادات ومتابعة الردود والتوقيع الحي', icon: 'signature', component: ElectronicStatements , hidden: true },
   // تسجيل التوقيع يتطلب حسابًا إداريًا، فلا يظهر إلا عند تفعيل تسجيل الدخول
   { id: 'manager-signature', number: null, title: 'توقيع المدير المعتمد', description: 'تسجيل توقيع مدير المدرسة مرة واحدة ليُستدعى بالرقم السري في النماذج', icon: 'pen', component: ManagerSignatureSetup, requiresLogin: true },
 ]
@@ -47,7 +49,7 @@ const ForwardIcon = () => (
   <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M15 6l-6 6 6 6" /></svg>
 )
 
-const VISIBLE_FORMS = FORMS.filter(form => !form.requiresLogin || LOGIN_REQUIRED)
+const VISIBLE_FORMS = FORMS.filter(form => !form.hidden && (!form.requiresLogin || LOGIN_REQUIRED))
 
 // روابط حقيقية لكل نموذج (#/f/<id>) ليعمل التحديث وزر الرجوع في المتصفح
 const formFromHash = () => {
@@ -64,7 +66,8 @@ export default function App() {
   const publicRoute = publicStatementRoute || publicForm18Route
   const [activeForm, setActiveFormState] = useState(formFromHash)
   const current = activeForm ? FORMS.find(form => form.id === activeForm) : null
-  const ActiveComponent = current?.component
+  // روابط الموظفين العامة لنموذج 18 الموحّد تبقى على النسخة الموحّدة
+  const ActiveComponent = publicForm18Route ? Form18Unified : current?.component
 
   useEffect(() => {
     const onHash = () => { setActiveFormState(formFromHash()); window.scrollTo(0, 0) }
@@ -104,7 +107,7 @@ export default function App() {
           <>
             <section className="mb-6">
               <h1 className="text-2xl font-bold text-ink mb-1">النماذج الرسمية</h1>
-              <p className="text-ink-soft text-sm leading-6">اختر النموذج لتعبئته إلكترونيًا وطباعته بالصيغة الرسمية، أو افتح إدارة الإفادات لإرسال رابط إفادة يوقّع عليه الموظف.</p>
+              <p className="text-ink-soft text-sm leading-6">اختر النموذج لتعبئته إلكترونيًا، وتوقيعه، وطباعته بالصيغة الرسمية.</p>
             </section>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
