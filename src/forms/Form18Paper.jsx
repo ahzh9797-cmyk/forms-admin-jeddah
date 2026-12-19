@@ -1,3 +1,4 @@
+import Icon from '../components/Icon'
 import React, { useState } from 'react'
 import EmployeeSearch from '../components/EmployeeSearch'
 import ElectronicSignatures, { SignatureMark } from '../components/ElectronicSignatures'
@@ -150,10 +151,10 @@ export default function Form18Paper() {
       <ElectronicSignatures roles={SIGNATURE_ROLES} value={sigs} onChange={setSigs} />
 
       <div className="no-print flex justify-end mb-6">
-        <button type="button" onClick={() => window.print()} className="btn-primary px-8">طباعة النموذج</button>
+        <button type="button" onClick={() => window.print()} className="btn-primary px-8"><Icon name="print" />طباعة النموذج</button>
       </div>
 
-      <p className="no-print sm:hidden text-xs text-gray-600 mb-2">معاينة النموذج الرسمي: اسحب أفقيًا لعرضه كاملًا.</p>
+      <p className="no-print sm:hidden flex items-center gap-1.5 text-xs text-ink-soft mb-2"><Icon name="swipe" className="w-4 h-4" />معاينة النموذج الرسمي: اسحب أفقيًا لعرضه كاملًا.</p>
 
       {/* النموذج المطبوع — مطابق للنموذج الورقي الرسمي */}
       <div className="form-scroll">

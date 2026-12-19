@@ -1,4 +1,5 @@
 import React, { useId, useState } from 'react'
+import Icon from './Icon'
 import SignaturePad from './SignaturePad'
 import { recallManagerSignature } from '../lib/managerSignature'
 
@@ -19,7 +20,7 @@ export default function ElectronicSignatures({ roles, value, onChange }) {
   const set = (key, entry) => onChange({ ...value, [key]: entry })
   return (
     <section className="no-print bg-white border border-line rounded-2xl p-4 sm:p-5 mb-6" aria-labelledby="esign-title">
-      <h2 id="esign-title" className="text-base font-bold text-ink mb-1">التوقيعات الإلكترونية</h2>
+      <h2 id="esign-title" className="flex items-center gap-2 text-base font-bold text-ink mb-1"><Icon name="signature" className="w-5 h-5 text-brand" />التوقيعات الإلكترونية</h2>
       <p className="text-sm text-ink-soft mb-4">تظهر التوقيعات في النموذج المطبوع مع تاريخ التوقيع. ما لا يُوقَّع هنا يبقى سطرًا للتوقيع الورقي.</p>
       <div className="grid gap-x-6 gap-y-5 md:grid-cols-2">
         {roles.map(role => (
@@ -68,7 +69,7 @@ function RecallSignature({ entry, onChange }) {
       <div className="flex gap-2">
         <input id={pinId} type="password" inputMode="numeric" autoComplete="off" className="input flex-1 min-w-0" dir="ltr"
           value={pin} onChange={e => setPin(e.target.value)} aria-invalid={error ? 'true' : undefined} />
-        <button type="submit" className="btn-primary shrink-0" disabled={busy}>{busy ? 'جارٍ الاستدعاء...' : 'استدعاء التوقيع'}</button>
+        <button type="submit" className="btn-primary shrink-0" disabled={busy}><Icon name="key" />{busy ? 'جارٍ الاستدعاء...' : 'استدعاء التوقيع'}</button>
       </div>
       <p className="text-xs text-ink-soft mt-2">يُستدعى التوقيع المعتمد المحفوظ بالرقم السري، ولا يُرسم في هذه الشاشة.</p>
       {error && <p role="alert" className="text-sm text-red-700 mt-2">{error}</p>}

@@ -1,3 +1,4 @@
+import Icon from '../components/Icon'
 import React, { useState } from 'react'
 import FormHeader from '../components/FormHeader'
 import EmployeeSearch from '../components/EmployeeSearch'
@@ -25,7 +26,7 @@ export default function Form21() {
     <div>
       <EmployeeSearch onEmployeeFound={setEmployee} label="ابحث عن الموظف برقم الهوية الوطنية" />
 
-      <div className="no-print mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="no-print panel mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <label className="block">
           <span className="block text-sm font-bold text-gray-700 mb-1">اسم المدرسة</span>
           <input className="input text-sm" value={formData.school} onChange={e => set('school', e.target.value)} placeholder="اسم المدرسة..." />
@@ -62,14 +63,14 @@ export default function Form21() {
 
       <div className="no-print mb-4 flex justify-end">
         <button type="button" onClick={() => window.print()} className="btn-primary px-8">
-          طباعة القرار
+          <Icon name="print" />طباعة القرار
         </button>
       </div>
 
       {/* PRINTABLE FORM */}
       <ElectronicSignatures roles={SIGNATURE_ROLES} value={sigs} onChange={setSigs} />
 
-      <p className="no-print sm:hidden text-xs text-gray-600 mb-2">معاينة النموذج الرسمي: اسحب أفقيًا لعرضه كاملًا.</p>
+      <p className="no-print sm:hidden flex items-center gap-1.5 text-xs text-ink-soft mb-2"><Icon name="swipe" className="w-4 h-4" />معاينة النموذج الرسمي: اسحب أفقيًا لعرضه كاملًا.</p>
       <div className="form-scroll">
       <div className="form-page official-form bg-white shadow-lg rounded-lg p-8 max-w-3xl mx-auto text-sm" style={{ direction: 'rtl' }}>
         <FormHeader formNumber="21" formTitle="قرار حسم غياب" />
