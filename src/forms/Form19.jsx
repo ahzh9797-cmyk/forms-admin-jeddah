@@ -39,39 +39,39 @@ export default function Form19() {
     <div>
       <EmployeeSearch onEmployeeFound={setEmployee} label="ابحث عن الموظف برقم الهوية الوطنية" />
 
-      <div className="no-print mb-4 grid grid-cols-3 gap-4">
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">الشهر</label>
+      <div className="no-print mb-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">الشهر</span>
           <input
-            className="w-full border border-gray-300 rounded px-3 py-2 text-sm"
+            className="input text-sm"
             value={month}
             onChange={e => setMonth(e.target.value)}
             placeholder="مثال: محرم 1446"
           />
-        </div>
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">اسم المدرسة</label>
+        </label>
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">اسم المدرسة</span>
           <input
-            className="w-full border border-gray-300 rounded px-3 py-2 text-sm"
+            className="input text-sm"
             value={school}
             onChange={e => setSchool(e.target.value)}
             placeholder="اسم المدرسة..."
           />
-        </div>
-        <div className="flex items-end">
-          <button onClick={addRow} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-bold w-full">
-            + إضافة سطر
-          </button>
-        </div>
+        </label>
       </div>
 
-      <div className="no-print mb-4 flex justify-end">
-        <button onClick={() => window.print()} className="bg-green-700 hover:bg-green-800 text-white px-8 py-2 rounded-lg font-bold text-sm">
+      <div className="no-print mb-4 flex flex-wrap justify-end gap-3">
+        <button type="button" onClick={addRow} className="min-h-11 border-2 border-green-700 text-green-800 hover:bg-green-50 px-6 py-2 rounded-lg font-bold text-sm">
+          إضافة سطر
+        </button>
+        <button type="button" onClick={() => window.print()} className="min-h-11 bg-green-700 hover:bg-green-800 text-white px-8 py-2 rounded-lg font-bold text-sm">
           طباعة النموذج
         </button>
       </div>
 
       {/* PRINTABLE FORM */}
+      <p className="no-print sm:hidden text-xs text-gray-600 mb-2">معاينة النموذج الرسمي: اسحب أفقيًا لعرضه كاملًا.</p>
+      <div className="form-scroll">
       <div className="form-page official-form bg-white shadow-lg rounded-lg p-8 max-w-4xl mx-auto text-sm" style={{ direction: 'rtl' }}>
         <FormHeader formNumber="19" formTitle="نموذج حسم ساعات التأخر والانصراف المبكر" />
 
@@ -100,13 +100,13 @@ export default function Form19() {
         <table className="form-table text-xs mb-4">
           <thead>
             <tr className="bg-green-800 text-white">
-              <th className="text-center">م</th>
-              <th>التاريخ</th>
-              <th>اليوم</th>
-              <th>دقائق التأخر</th>
-              <th>دقائق الانصراف المبكر</th>
-              <th>المجموع (دقيقة)</th>
-              <th>ملاحظات</th>
+              <th scope="col" className="text-center">م</th>
+              <th scope="col">التاريخ</th>
+              <th scope="col">اليوم</th>
+              <th scope="col">دقائق التأخر</th>
+              <th scope="col">دقائق الانصراف المبكر</th>
+              <th scope="col">المجموع (دقيقة)</th>
+              <th scope="col">ملاحظات</th>
             </tr>
           </thead>
           <tbody>
@@ -118,6 +118,7 @@ export default function Form19() {
                     className="no-print w-full border-0 outline-none text-xs"
                     value={row.date}
                     onChange={e => updateRow(idx, 'date', e.target.value)}
+                    aria-label={`التاريخ - السطر ${idx + 1}`}
                     placeholder="التاريخ"
                   />
                   <span className="print-only">{row.date}</span>
@@ -127,6 +128,7 @@ export default function Form19() {
                     className="no-print w-full border-0 outline-none text-xs"
                     value={row.day}
                     onChange={e => updateRow(idx, 'day', e.target.value)}
+                    aria-label={`اليوم - السطر ${idx + 1}`}
                   >
                     <option value="">--</option>
                     {DAYS.map(d => <option key={d}>{d}</option>)}
@@ -137,8 +139,10 @@ export default function Form19() {
                   <input
                     className="no-print w-full border-0 outline-none text-xs text-center"
                     type="number"
+                    inputMode="numeric"
                     value={row.late_minutes}
                     onChange={e => updateRow(idx, 'late_minutes', e.target.value)}
+                    aria-label={`دقائق التأخر - السطر ${idx + 1}`}
                     placeholder="0"
                     min="0"
                   />
@@ -148,8 +152,10 @@ export default function Form19() {
                   <input
                     className="no-print w-full border-0 outline-none text-xs text-center"
                     type="number"
+                    inputMode="numeric"
                     value={row.early_minutes}
                     onChange={e => updateRow(idx, 'early_minutes', e.target.value)}
+                    aria-label={`دقائق الانصراف المبكر - السطر ${idx + 1}`}
                     placeholder="0"
                     min="0"
                   />
@@ -161,6 +167,7 @@ export default function Form19() {
                     className="no-print w-full border-0 outline-none text-xs"
                     value={row.notes}
                     onChange={e => updateRow(idx, 'notes', e.target.value)}
+                    aria-label={`ملاحظات - السطر ${idx + 1}`}
                   />
                   <span className="print-only">{row.notes}</span>
                 </td>
@@ -204,6 +211,7 @@ export default function Form19() {
             <div className="border-b border-gray-500">___________________</div>
           </div>
         </div>
+      </div>
       </div>
     </div>
   )

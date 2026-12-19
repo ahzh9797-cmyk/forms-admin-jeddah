@@ -36,59 +36,61 @@ export default function FormManagerFaris() {
     <div>
       <EmployeeSearch onEmployeeFound={setEmployee} label="ابحث عن الموظف برقم الهوية الوطنية" />
 
-      <div className="no-print mb-4 grid grid-cols-3 gap-4">
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">اسم المدرسة</label>
-          <input className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={formData.school} onChange={e => set('school', e.target.value)} placeholder="اسم المدرسة..." />
-        </div>
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">رقم الطلب</label>
-          <input className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={formData.request_number} onChange={e => set('request_number', e.target.value)} placeholder="رقم الطلب..." />
-        </div>
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">نوع التصحيح</label>
-          <select className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={formData.correction_type} onChange={e => set('correction_type', e.target.value)}>
+      <div className="no-print mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">اسم المدرسة</span>
+          <input className="input text-sm" value={formData.school} onChange={e => set('school', e.target.value)} placeholder="اسم المدرسة..." />
+        </label>
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">رقم الطلب</span>
+          <input className="input text-sm" value={formData.request_number} onChange={e => set('request_number', e.target.value)} placeholder="رقم الطلب..." />
+        </label>
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">نوع التصحيح</span>
+          <select className="input text-sm" value={formData.correction_type} onChange={e => set('correction_type', e.target.value)}>
             <option value="">-- اختر نوع التصحيح --</option>
             {CORRECTION_TYPES.map(c => <option key={c}>{c}</option>)}
           </select>
-        </div>
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">من تاريخ</label>
-          <input type="date" className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={formData.correction_from} onChange={e => set('correction_from', e.target.value)} />
-        </div>
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">إلى تاريخ</label>
-          <input type="date" className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={formData.correction_to} onChange={e => set('correction_to', e.target.value)} />
-        </div>
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">اسم مدير المدرسة</label>
-          <input className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={formData.manager_name} onChange={e => set('manager_name', e.target.value)} placeholder="اسم المدير..." />
-        </div>
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">البيانات الأصلية</label>
-          <input className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={formData.original_value} onChange={e => set('original_value', e.target.value)} placeholder="قبل التصحيح..." />
-        </div>
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">البيانات الصحيحة</label>
-          <input className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={formData.corrected_value} onChange={e => set('corrected_value', e.target.value)} placeholder="بعد التصحيح..." />
-        </div>
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">المستندات المرفقة</label>
-          <input className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={formData.supporting_docs} onChange={e => set('supporting_docs', e.target.value)} placeholder="مثال: خطاب رسمي، تقرير..." />
-        </div>
-        <div className="col-span-3">
-          <label className="block text-sm font-bold text-gray-700 mb-1">مبررات طلب التصحيح</label>
-          <textarea className="w-full border border-gray-300 rounded px-3 py-2 text-sm" rows={2} value={formData.reason} onChange={e => set('reason', e.target.value)} placeholder="اكتب المبررات التفصيلية..." />
-        </div>
+        </label>
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">من تاريخ</span>
+          <input type="date" className="input text-sm" value={formData.correction_from} onChange={e => set('correction_from', e.target.value)} />
+        </label>
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">إلى تاريخ</span>
+          <input type="date" className="input text-sm" value={formData.correction_to} onChange={e => set('correction_to', e.target.value)} />
+        </label>
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">اسم مدير المدرسة</span>
+          <input className="input text-sm" value={formData.manager_name} onChange={e => set('manager_name', e.target.value)} placeholder="اسم المدير..." />
+        </label>
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">البيانات الأصلية</span>
+          <input className="input text-sm" value={formData.original_value} onChange={e => set('original_value', e.target.value)} placeholder="قبل التصحيح..." />
+        </label>
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">البيانات الصحيحة</span>
+          <input className="input text-sm" value={formData.corrected_value} onChange={e => set('corrected_value', e.target.value)} placeholder="بعد التصحيح..." />
+        </label>
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">المستندات المرفقة</span>
+          <input className="input text-sm" value={formData.supporting_docs} onChange={e => set('supporting_docs', e.target.value)} placeholder="مثال: خطاب رسمي، تقرير..." />
+        </label>
+        <label className="block sm:col-span-2 lg:col-span-3">
+          <span className="block text-sm font-bold text-gray-700 mb-1">مبررات طلب التصحيح</span>
+          <textarea className="input text-sm" rows={2} value={formData.reason} onChange={e => set('reason', e.target.value)} placeholder="اكتب المبررات التفصيلية..." />
+        </label>
       </div>
 
       <div className="no-print mb-4 flex justify-end">
-        <button onClick={() => window.print()} className="bg-green-700 hover:bg-green-800 text-white px-8 py-2 rounded-lg font-bold text-sm">
+        <button type="button" onClick={() => window.print()} className="min-h-11 bg-green-700 hover:bg-green-800 text-white px-8 py-2 rounded-lg font-bold text-sm">
           طباعة النموذج
         </button>
       </div>
 
       {/* PRINTABLE FORM */}
+      <p className="no-print sm:hidden text-xs text-gray-600 mb-2">معاينة النموذج الرسمي: اسحب أفقيًا لعرضه كاملًا.</p>
+      <div className="form-scroll">
       <div className="form-page official-form bg-white shadow-lg rounded-lg p-8 max-w-3xl mx-auto text-sm" style={{ direction: 'rtl' }}>
         <FormHeader formTitle="نموذج تصحيح بيانات مدير في نظام فارس" />
 
@@ -217,6 +219,7 @@ export default function FormManagerFaris() {
             </tbody>
           </table>
         </div>
+      </div>
       </div>
     </div>
   )

@@ -27,6 +27,14 @@ body {
     display: block !important;
   }
 
+  .form-scroll {
+    overflow: visible !important;
+  }
+
+  .form-scroll > .form-page {
+    min-width: 0 !important;
+  }
+
   .form-page {
     box-shadow: none !important;
     margin: 0 !important;
@@ -67,6 +75,55 @@ body {
 .form-table th {
   background-color: #e8f5e9;
   font-weight: 700;
+}
+
+/* رؤوس جداول البيانات: خلفية الهوية ونص أبيض بتباين كافٍ */
+.form-table thead th {
+  background-color: #006633;
+  color: #fff;
+}
+
+/* الحفاظ على ألوان النموذج الرسمي عند الطباعة */
+.official-form,
+.form-page {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* حاوية معاينة النموذج الرسمي: تمرير أفقي داخلي بدل انزلاق الصفحة كاملة */
+.form-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  padding-bottom: 4px;
+}
+
+.form-scroll > .form-page {
+  min-width: 720px;
+}
+
+/* النموذج التفاعلي (نموذج 18): يتكيف مع عرض الجوال */
+@media screen and (max-width: 640px) {
+  .form-fluid {
+    padding: 16px 12px !important;
+    min-height: 0 !important;
+  }
+}
+
+/* حقل الإدخال الموحد */
+.input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #d1d5db;
+  border-radius: .75rem;
+  padding: .65rem .8rem;
+  background: #fff;
+}
+
+.input:focus {
+  border-color: #006633;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 102, 51, .2);
 }
 
 .underline-field {
@@ -122,4 +179,14 @@ body {
   font-weight: 700;
   margin-left: 8px;
   flex-shrink: 0;
+}
+
+/* مؤشر تركيز واضح للوحة المفاتيح في جميع العناصر التفاعلية */
+:focus-visible {
+  outline: 3px solid #006633;
+  outline-offset: 2px;
+}
+
+.input:focus-visible {
+  outline: none;
 }

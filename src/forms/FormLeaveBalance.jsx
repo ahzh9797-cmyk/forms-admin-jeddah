@@ -16,7 +16,7 @@ export default function FormLeaveBalance() {
   const [year, setYear] = useState('1446')
   const [school, setSchool] = useState('')
   const [leaveData, setLeaveData] = useState(
-    LEAVE_TYPES.reduce((acc, t) => ({ ...acc, [t.id]: { used: '', remaining: '' } }), {})
+    LEAVE_TYPES.reduce((acc, t) => ({ ...acc, [t.id]: { used: '', remaining: '', notes: '' } }), {})
   )
 
   const updateLeave = (id, field, value, entitlement) => {
@@ -34,24 +34,26 @@ export default function FormLeaveBalance() {
     <div>
       <EmployeeSearch onEmployeeFound={setEmployee} label="ابحث عن الموظف برقم الهوية الوطنية" />
 
-      <div className="no-print mb-4 grid grid-cols-3 gap-4">
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">العام الدراسي</label>
-          <input className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={year} onChange={e => setYear(e.target.value)} placeholder="1446هـ" />
-        </div>
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">اسم المدرسة</label>
-          <input className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={school} onChange={e => setSchool(e.target.value)} placeholder="اسم المدرسة..." />
-        </div>
+      <div className="no-print mb-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">العام الدراسي</span>
+          <input className="input text-sm" value={year} onChange={e => setYear(e.target.value)} placeholder="1446هـ" />
+        </label>
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">اسم المدرسة</span>
+          <input className="input text-sm" value={school} onChange={e => setSchool(e.target.value)} placeholder="اسم المدرسة..." />
+        </label>
       </div>
 
       <div className="no-print mb-4 flex justify-end">
-        <button onClick={() => window.print()} className="bg-green-700 hover:bg-green-800 text-white px-8 py-2 rounded-lg font-bold text-sm">
+        <button type="button" onClick={() => window.print()} className="min-h-11 bg-green-700 hover:bg-green-800 text-white px-8 py-2 rounded-lg font-bold text-sm">
           طباعة النموذج
         </button>
       </div>
 
       {/* PRINTABLE FORM */}
+      <p className="no-print sm:hidden text-xs text-gray-600 mb-2">معاينة النموذج الرسمي: اسحب أفقيًا لعرضه كاملًا.</p>
+      <div className="form-scroll">
       <div className="form-page official-form bg-white shadow-lg rounded-lg p-8 max-w-4xl mx-auto text-sm" style={{ direction: 'rtl' }}>
         <FormHeader formTitle="نموذج ترصيد الإجازات" year={year} />
 
@@ -85,12 +87,12 @@ export default function FormLeaveBalance() {
         <table className="form-table text-xs mb-6">
           <thead>
             <tr className="bg-green-800 text-white">
-              <th className="text-center">م</th>
-              <th>نوع الإجازة</th>
-              <th className="text-center">الاستحقاق السنوي (يوم)</th>
-              <th className="text-center">المستخدم (يوم)</th>
-              <th className="text-center">الرصيد المتبقي (يوم)</th>
-              <th>ملاحظات</th>
+              <th scope="col" className="text-center">م</th>
+              <th scope="col">نوع الإجازة</th>
+              <th scope="col" className="text-center">الاستحقاق السنوي (يوم)</th>
+              <th scope="col" className="text-center">المستخدم (يوم)</th>
+              <th scope="col" className="text-center">الرصيد المتبقي (يوم)</th>
+              <th scope="col">ملاحظات</th>
             </tr>
           </thead>
           <tbody>
@@ -107,6 +109,8 @@ export default function FormLeaveBalance() {
                     max={type.entitlement}
                     value={leaveData[type.id].used}
                     onChange={e => updateLeave(type.id, 'used', e.target.value, type.entitlement)}
+                    aria-label={`المستخدم بالأيام - ${type.label}`}
+                    inputMode="numeric"
                     placeholder="0"
                   />
                   <span className="print-only">{leaveData[type.id].used || '---'}</span>
@@ -114,7 +118,15 @@ export default function FormLeaveBalance() {
                 <td className="text-center font-bold text-green-800">
                   {leaveData[type.id].remaining !== '' ? leaveData[type.id].remaining : '---'}
                 </td>
-                <td></td>
+                <td>
+                  <input
+                    className="no-print w-full border border-gray-300 rounded text-xs px-1 py-0.5"
+                    value={leaveData[type.id].notes}
+                    onChange={e => updateLeave(type.id, 'notes', e.target.value, type.entitlement)}
+                    aria-label={`ملاحظات - ${type.label}`}
+                  />
+                  <span className="print-only">{leaveData[type.id].notes}</span>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -146,6 +158,7 @@ export default function FormLeaveBalance() {
             <div className="border-b border-gray-500">___________________</div>
           </div>
         </div>
+      </div>
       </div>
     </div>
   )

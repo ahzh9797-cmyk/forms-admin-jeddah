@@ -21,44 +21,50 @@ export default function Form21() {
     <div>
       <EmployeeSearch onEmployeeFound={setEmployee} label="ابحث عن الموظف برقم الهوية الوطنية" />
 
-      <div className="no-print mb-4 grid grid-cols-3 gap-4">
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">اسم المدرسة</label>
-          <input className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={formData.school} onChange={e => set('school', e.target.value)} placeholder="اسم المدرسة..." />
-        </div>
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">رقم القرار</label>
-          <input className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={formData.decision_number} onChange={e => set('decision_number', e.target.value)} placeholder="رقم القرار..." />
-        </div>
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">الشهر</label>
-          <input className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={formData.month} onChange={e => set('month', e.target.value)} placeholder="الشهر الهجري..." />
-        </div>
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">أيام الغياب</label>
-          <input type="number" className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={formData.absence_days} onChange={e => set('absence_days', e.target.value)} min="1" />
-        </div>
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">نوع الغياب</label>
-          <select className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={formData.absence_type} onChange={e => set('absence_type', e.target.value)}>
+      <div className="no-print mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">اسم المدرسة</span>
+          <input className="input text-sm" value={formData.school} onChange={e => set('school', e.target.value)} placeholder="اسم المدرسة..." />
+        </label>
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">رقم القرار</span>
+          <input className="input text-sm" value={formData.decision_number} onChange={e => set('decision_number', e.target.value)} placeholder="رقم القرار..." />
+        </label>
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">الشهر</span>
+          <input className="input text-sm" value={formData.month} onChange={e => set('month', e.target.value)} placeholder="الشهر الهجري..." />
+        </label>
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">أيام الغياب</span>
+          <input type="number" inputMode="numeric" className="input text-sm" value={formData.absence_days} onChange={e => set('absence_days', e.target.value)} min="1" />
+        </label>
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">نوع الغياب</span>
+          <select className="input text-sm" value={formData.absence_type} onChange={e => set('absence_type', e.target.value)}>
             <option>غياب بدون عذر</option>
             <option>غياب بدون إشعار</option>
             <option>تغيب مستمر</option>
           </select>
-        </div>
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">مبلغ الحسم (ريال)</label>
-          <input type="number" className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={formData.deduction_amount} onChange={e => set('deduction_amount', e.target.value)} placeholder="0" />
-        </div>
+        </label>
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">مبلغ الحسم (ريال)</span>
+          <input type="number" inputMode="decimal" className="input text-sm" value={formData.deduction_amount} onChange={e => set('deduction_amount', e.target.value)} placeholder="0" />
+        </label>
+        <label className="block sm:col-span-2 lg:col-span-3">
+          <span className="block text-sm font-bold text-gray-700 mb-1">ملاحظات (اختياري)</span>
+          <textarea className="input text-sm" rows={2} value={formData.notes} onChange={e => set('notes', e.target.value)} placeholder="تظهر في القرار المطبوع عند تعبئتها..." />
+        </label>
       </div>
 
       <div className="no-print mb-4 flex justify-end">
-        <button onClick={() => window.print()} className="bg-green-700 hover:bg-green-800 text-white px-8 py-2 rounded-lg font-bold text-sm">
+        <button type="button" onClick={() => window.print()} className="min-h-11 bg-green-700 hover:bg-green-800 text-white px-8 py-2 rounded-lg font-bold text-sm">
           طباعة القرار
         </button>
       </div>
 
       {/* PRINTABLE FORM */}
+      <p className="no-print sm:hidden text-xs text-gray-600 mb-2">معاينة النموذج الرسمي: اسحب أفقيًا لعرضه كاملًا.</p>
+      <div className="form-scroll">
       <div className="form-page official-form bg-white shadow-lg rounded-lg p-8 max-w-3xl mx-auto text-sm" style={{ direction: 'rtl' }}>
         <FormHeader formNumber="21" formTitle="قرار حسم غياب" />
 
@@ -143,6 +149,7 @@ export default function Form21() {
         <div className="mt-4 border-t border-gray-200 pt-2 text-center text-xs text-gray-500">
           يُحفظ هذا القرار في ملف الموظف ويُرسل صورة منه إلى إدارة التعليم
         </div>
+      </div>
       </div>
     </div>
   )
