@@ -8,8 +8,11 @@ const isMissingFunction = error =>
  * يستدعي توقيع المدير المعتمد بالرقم السري.
  * تعتمد على الدالة get_form_manager_signature (supabase/manager_signatures.sql).
  */
+// يقبل الأرقام العربية والهندية من لوحة مفاتيح الجوال
+export const toLatinDigits = value => String(value).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+
 export async function recallManagerSignature(pin) {
-  const { data, error } = await supabase.rpc('get_form_manager_signature', { p_pin: pin })
+  const { data, error } = await supabase.rpc('get_form_manager_signature', { p_pin: toLatinDigits(pin) })
   if (error) {
     if (isMissingFunction(error)) {
       throw new Error('خدمة استدعاء التوقيع غير مفعّلة بعد في قاعدة البيانات. يلزم تطبيق ملف manager_signatures.sql.')
