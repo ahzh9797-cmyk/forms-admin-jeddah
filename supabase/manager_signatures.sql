@@ -1,5 +1,6 @@
 -- توقيع مدير المدرسة المعتمد في نظام النماذج: يُحفظ مرة واحدة ويُستدعى بالرقم السري.
--- لا يُطبَّق تلقائيًا. يُنفَّذ يدويًا من محرر SQL في Supabase بعد المراجعة.
+-- طُبِّق على قاعدة النماذج (مشروع «دليل مدارس جدة» في Lovable، btlbakqjpdrzdphtsara) بتاريخ 19-12-2026.
+-- لم يُسجَّل في ترحيلات Drizzle لذلك المشروع، فلا تُضِف له ملف ترحيل.
 -- آمن لإعادة التنفيذ، ولا يعدّل أي جدول أو دالة قائمة.
 
 create extension if not exists pgcrypto with schema extensions;
@@ -19,6 +20,16 @@ create table if not exists public.form_manager_signatures (
 -- لا وصول مباشر للجدول من الواجهة؛ الوصول عبر الدالتين أدناه فقط
 alter table public.form_manager_signatures enable row level security;
 revoke all on table public.form_manager_signatures from anon, authenticated;
+
+-- مدراء نظام النماذج المخوّلون بتسجيل التوقيعات (قاعدة البيانات مشتركة مع منصات أخرى،
+-- فلا يكفي أن يكون المستخدم مسجّل الدخول). يُضاف المدير يدويًا:
+--   insert into public.form_admins (user_id) select id from auth.users where email = '...';
+create table if not exists public.form_admins (
+  user_id uuid primary key,
+  created_at timestamptz not null default now()
+);
+alter table public.form_admins enable row level security;
+revoke all on table public.form_admins from anon, authenticated;
 
 -- سجل المحاولات الخاطئة للحد من تخمين الأرقام السرية
 create table if not exists public.form_signature_attempts (
@@ -73,8 +84,9 @@ as $$
 declare
   v_id uuid;
 begin
-  if auth.uid() is null then
-    raise exception 'يجب تسجيل الدخول بحساب إداري';
+  if auth.uid() is null
+     or not exists (select 1 from public.form_admins a where a.user_id = auth.uid()) then
+    raise exception 'هذا الإجراء لمدراء نظام النماذج فقط';
   end if;
   if p_pin is null or trim(p_pin) !~ '^[0-9]{6,}$' then
     raise exception 'الرقم السري يجب أن يكون 6 أرقام على الأقل';
@@ -107,3 +119,5 @@ revoke all on function public.get_form_manager_signature(text) from public;
 revoke all on function public.set_form_manager_signature(text, text, text, text) from public;
 grant execute on function public.get_form_manager_signature(text) to anon, authenticated;
 grant execute on function public.set_form_manager_signature(text, text, text, text) to authenticated;
+-- Supabase يمنح anon تنفيذ الدوال الجديدة تلقائيًا؛ التسجيل للمدراء فقط
+revoke execute on function public.set_form_manager_signature(text, text, text, text) from anon;
