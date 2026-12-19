@@ -8,9 +8,6 @@ import FormSupervisorFaris from './forms/FormSupervisorFaris'
 import FormManagerFaris from './forms/FormManagerFaris'
 import ElectronicStatements from './forms/ElectronicStatements'
 import ManagerSignatureSetup from './forms/ManagerSignatureSetup'
-import AdminGate from './components/AdminGate'
-import { LOGIN_REQUIRED } from './lib/auth'
-import { supabase } from './lib/supabase'
 
 const FORMS = [
   { id: 'form18', number: '18', title: 'نموذج مساءلة تأخر / انصراف', description: 'تعبئة المساءلة إلكترونيًا مع توقيع الموظف واستدعاء توقيع المدير، ثم الطباعة', icon: 'clock', component: Form18Paper },
@@ -21,8 +18,8 @@ const FORMS = [
   { id: 'manager-faris', number: null, title: 'تصحيح مدير في فارس', description: 'طلب تصحيح بيانات موظف في نظام فارس (مدير)', icon: 'shield', component: FormManagerFaris },
   // مخفية مؤقتًا: جداولها غير موجودة في قاعدة النماذج بعد (انظر supabase/PHASE3_DEPLOY.md)
   { id: 'electronic-statements', number: null, title: 'إدارة الإفادات الإلكترونية', description: 'إنشاء روابط الإفادات ومتابعة الردود والتوقيع الحي', icon: 'signature', component: ElectronicStatements , hidden: true },
-  // تسجيل التوقيع يتطلب حسابًا إداريًا، فلا يظهر إلا عند تفعيل تسجيل الدخول
-  { id: 'manager-signature', number: null, title: 'توقيع المدير المعتمد', description: 'تسجيل توقيع مدير المدرسة مرة واحدة ليُستدعى بالرقم السري في النماذج', icon: 'pen', component: ManagerSignatureSetup, requiresLogin: true },
+  // الصفحة الوحيدة التي تتطلب الدخول، ولمدراء نظام النماذج فقط
+  { id: 'manager-signature', number: null, title: 'توقيع المدير المعتمد', description: 'تسجيل توقيع مدير المدرسة مرة واحدة ليُستدعى بالرقم السري في النماذج', icon: 'pen', component: ManagerSignatureSetup },
 ]
 
 // أيقونات خطية موحدة لكل نموذج (بديل عن الألوان المتعددة)
@@ -49,7 +46,7 @@ const ForwardIcon = () => (
   <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M15 6l-6 6 6 6" /></svg>
 )
 
-const VISIBLE_FORMS = FORMS.filter(form => !form.hidden && (!form.requiresLogin || LOGIN_REQUIRED))
+const VISIBLE_FORMS = FORMS.filter(form => !form.hidden)
 
 // روابط حقيقية لكل نموذج (#/f/<id>) ليعمل التحديث وزر الرجوع في المتصفح
 const formFromHash = () => {
@@ -102,7 +99,7 @@ export default function App() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 py-6">
-        {publicRoute ? ActiveComponent && <ActiveComponent /> : <AdminGate>{session => (<>
+        {publicRoute ? ActiveComponent && <ActiveComponent /> : (<>
         {!activeForm ? (
           <>
             <section className="mb-6">
@@ -126,7 +123,6 @@ export default function App() {
               ))}
             </div>
             <p className="mt-8 text-center text-xs text-ink-soft">تُجلب بيانات الموظفين تلقائيًا عند البحث برقم الهوية.</p>
-            {session && <div className="mt-2 text-center text-xs text-ink-soft">{session.user.email} · <button type="button" onClick={() => supabase.auth.signOut()} className="btn-ghost text-xs min-h-11">تسجيل الخروج</button></div>}
           </>
         ) : (
           <div>
@@ -134,7 +130,7 @@ export default function App() {
             {ActiveComponent && <ActiveComponent />}
           </div>
         )}
-        </>)}</AdminGate>}
+        </>)}
       </main>
     </div>
   )

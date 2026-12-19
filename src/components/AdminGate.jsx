@@ -1,22 +1,50 @@
 import React, { useEffect, useId, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { LOGIN_REQUIRED } from '../lib/auth'
 
-/** يحجب صفحات الإدارة حتى تسجيل الدخول (عند تفعيل VITE_REQUIRE_LOGIN) */
+/**
+ * يحجب الصفحة حتى يدخل مدير من قائمة مدراء نظام النماذج (form_admins).
+ * قاعدة البيانات مشتركة مع منصة الدليل، فلا يكفي مجرد امتلاك حساب.
+ */
 export default function AdminGate({ children }) {
   const [session, setSession] = useState(undefined)
+  const [isAdmin, setIsAdmin] = useState(undefined)
 
   useEffect(() => {
-    if (!LOGIN_REQUIRED) return
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
     const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next))
     return () => data.subscription.unsubscribe()
   }, [])
 
-  if (!LOGIN_REQUIRED) return children(null)
-  if (session === undefined) return <p role="status" className="py-16 text-center text-ink-soft">جارٍ التحقق من الدخول...</p>
+  useEffect(() => {
+    if (!session) { setIsAdmin(undefined); return }
+    let active = true
+    setIsAdmin(undefined)
+    supabase.rpc('is_form_admin').then(({ data, error }) => { if (active) setIsAdmin(!error && data === true) })
+    return () => { active = false }
+  }, [session])
+
+  if (session === undefined || (session && isAdmin === undefined)) {
+    return <p role="status" className="py-16 text-center text-ink-soft">جارٍ التحقق من الدخول...</p>
+  }
   if (!session) return <LoginForm />
-  return children(session)
+  if (!isAdmin) {
+    return (
+      <div role="alert" className="max-w-sm mx-auto mt-10 bg-white border border-line rounded-2xl p-6 shadow-sm space-y-3 text-center">
+        <h1 className="text-lg font-bold text-ink">الحساب غير مخوّل</h1>
+        <p className="text-sm text-ink-soft">هذه الصفحة لمدراء نظام النماذج فقط. الحساب {session.user.email} غير مضاف إلى قائمة المدراء.</p>
+        <button type="button" onClick={() => supabase.auth.signOut()} className="btn-secondary">تسجيل الخروج</button>
+      </div>
+    )
+  }
+  return (
+    <>
+      <div className="no-print mb-3 flex items-center justify-end gap-2 text-xs text-ink-soft">
+        <span>{session.user.email}</span>
+        <button type="button" onClick={() => supabase.auth.signOut()} className="btn-ghost text-xs">تسجيل الخروج</button>
+      </div>
+      {children}
+    </>
+  )
 }
 
 function LoginForm() {
@@ -39,7 +67,7 @@ function LoginForm() {
     <form onSubmit={submit} className="max-w-sm mx-auto mt-10 bg-white border border-line rounded-2xl p-6 shadow-sm space-y-4">
       <div>
         <h1 className="text-xl font-bold text-ink">دخول الإدارة</h1>
-        <p className="text-sm text-ink-soft mt-1">لوحة النماذج متاحة للمستخدمين المخوّلين فقط.</p>
+        <p className="text-sm text-ink-soft mt-1">تسجيل توقيعات المدراء متاح لمدراء نظام النماذج فقط.</p>
       </div>
       <label htmlFor={emailId} className="block text-sm font-bold">البريد الإلكتروني
         <input id={emailId} type="email" required autoComplete="username" dir="ltr" className="input mt-1" value={email} onChange={e => setEmail(e.target.value)} />
