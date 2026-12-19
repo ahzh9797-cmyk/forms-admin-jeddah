@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import FormHeader from '../components/FormHeader'
 import EmployeeSearch from '../components/EmployeeSearch'
+import { currentHijriMonthLabel } from '../lib/hijri'
 
 export default function Form19() {
   const [employee, setEmployee] = useState(null)
@@ -46,7 +47,7 @@ export default function Form19() {
             className="input text-sm"
             value={month}
             onChange={e => setMonth(e.target.value)}
-            placeholder="مثال: محرم 1446"
+            placeholder={`مثال: ${currentHijriMonthLabel()}`}
           />
         </label>
         <label className="block">
@@ -61,10 +62,10 @@ export default function Form19() {
       </div>
 
       <div className="no-print mb-4 flex flex-wrap justify-end gap-3">
-        <button type="button" onClick={addRow} className="min-h-11 border-2 border-green-700 text-green-800 hover:bg-green-50 px-6 py-2 rounded-lg font-bold text-sm">
+        <button type="button" onClick={addRow} className="btn-secondary px-6">
           إضافة سطر
         </button>
-        <button type="button" onClick={() => window.print()} className="min-h-11 bg-green-700 hover:bg-green-800 text-white px-8 py-2 rounded-lg font-bold text-sm">
+        <button type="button" onClick={() => window.print()} className="btn-primary px-8">
           طباعة النموذج
         </button>
       </div>
@@ -99,7 +100,7 @@ export default function Form19() {
         {/* Data table */}
         <table className="form-table text-xs mb-4">
           <thead>
-            <tr className="bg-green-800 text-white">
+            <tr className="bg-brand text-white">
               <th scope="col" className="text-center">م</th>
               <th scope="col">التاريخ</th>
               <th scope="col">اليوم</th>
@@ -161,7 +162,7 @@ export default function Form19() {
                   />
                   <span className="print-only">{row.early_minutes}</span>
                 </td>
-                <td className="text-center font-bold text-green-800">{row.total_minutes}</td>
+                <td className="text-center font-bold text-brand">{row.total_minutes}</td>
                 <td>
                   <input
                     className="no-print w-full border-0 outline-none text-xs"
@@ -174,9 +175,9 @@ export default function Form19() {
               </tr>
             ))}
             {/* Total row */}
-            <tr className="bg-green-50 font-bold">
+            <tr className="bg-brand-soft font-bold">
               <td colSpan={5} className="text-center text-xs">الإجمالي</td>
-              <td className="text-center text-green-800">{totalMinutes} دقيقة</td>
+              <td className="text-center text-brand">{totalMinutes} دقيقة</td>
               <td className="text-xs">{totalHours > 0 ? `${totalHours} ساعة ` : ''}{remainMinutes > 0 ? `${remainMinutes} دقيقة` : ''}</td>
             </tr>
           </tbody>

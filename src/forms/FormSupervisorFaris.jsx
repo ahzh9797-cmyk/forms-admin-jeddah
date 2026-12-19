@@ -67,7 +67,7 @@ export default function FormSupervisorFaris() {
       </div>
 
       <div className="no-print mb-4 flex justify-end">
-        <button type="button" onClick={() => window.print()} className="min-h-11 bg-green-700 hover:bg-green-800 text-white px-8 py-2 rounded-lg font-bold text-sm">
+        <button type="button" onClick={() => window.print()} className="btn-primary px-8">
           طباعة النموذج
         </button>
       </div>
@@ -85,7 +85,7 @@ export default function FormSupervisorFaris() {
 
         {/* Employee Data */}
         <div className="border-2 border-gray-700 rounded mb-4">
-          <div className="bg-green-800 text-white text-center py-1 font-bold text-xs">بيانات الموظف المراد تصحيح بياناته</div>
+          <div className="bg-brand text-white text-center py-1 font-bold text-xs">بيانات الموظف المراد تصحيح بياناته</div>
           <table className="form-table text-xs">
             <tbody>
               <tr>
@@ -121,7 +121,7 @@ export default function FormSupervisorFaris() {
                 <td className="font-bold bg-gray-50">البيانات الأصلية (قبل)</td>
                 <td className="text-red-700 font-bold">{formData.original_value || '_______________'}</td>
                 <td className="font-bold bg-gray-50">البيانات الصحيحة (بعد)</td>
-                <td className="text-green-700 font-bold">{formData.corrected_value || '_______________'}</td>
+                <td className="text-brand font-bold">{formData.corrected_value || '_______________'}</td>
               </tr>
             </tbody>
           </table>

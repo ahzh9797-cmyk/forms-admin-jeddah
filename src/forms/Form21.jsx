@@ -57,7 +57,7 @@ export default function Form21() {
       </div>
 
       <div className="no-print mb-4 flex justify-end">
-        <button type="button" onClick={() => window.print()} className="min-h-11 bg-green-700 hover:bg-green-800 text-white px-8 py-2 rounded-lg font-bold text-sm">
+        <button type="button" onClick={() => window.print()} className="btn-primary px-8">
           طباعة القرار
         </button>
       </div>
@@ -77,7 +77,7 @@ export default function Form21() {
 
         {/* Employee Data */}
         <div className="border-2 border-gray-700 rounded mb-4">
-          <div className="bg-green-800 text-white text-center py-1 font-bold text-xs">بيانات الموظف</div>
+          <div className="bg-brand text-white text-center py-1 font-bold text-xs">بيانات الموظف</div>
           <table className="form-table text-xs">
             <tbody>
               <tr>
@@ -98,7 +98,7 @@ export default function Form21() {
 
         {/* Decision Body */}
         <div className="border-2 border-gray-700 rounded mb-4 p-4">
-          <div className="font-bold text-center text-xs mb-3 bg-green-800 text-white py-1 -mx-4 -mt-4 mb-4">نص القرار</div>
+          <div className="font-bold text-center text-xs mb-3 bg-brand text-white py-1 -mx-4 -mt-4 mb-4">نص القرار</div>
           <p className="text-xs leading-8 text-justify">
             بناءً على الصلاحيات الممنوحة وعلى المادة (43) من نظام الخدمة المدنية ولوائحه التنفيذية، وبعد التحقق من&nbsp;
             <span className="font-bold underline">{formData.absence_type}</span>
