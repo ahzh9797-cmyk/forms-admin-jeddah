@@ -1,181 +1,137 @@
-import React, { useState } from 'react'
-import Form18 from './forms/Form18'
+import React, { useEffect, useState } from 'react'
+import Form18Unified from './forms/Form18Unified'
 import Form19 from './forms/Form19'
 import Form21 from './forms/Form21'
 import FormLeaveBalance from './forms/FormLeaveBalance'
 import FormSupervisorFaris from './forms/FormSupervisorFaris'
 import FormManagerFaris from './forms/FormManagerFaris'
+import ElectronicStatements from './forms/ElectronicStatements'
+import ManagerSignatureSetup from './forms/ManagerSignatureSetup'
+import AdminGate from './components/AdminGate'
+import { LOGIN_REQUIRED } from './lib/auth'
+import { supabase } from './lib/supabase'
 
 const FORMS = [
-  {
-    id: 'form18',
-    number: '18',
-    title: 'نموذج مساءلة تأخر / انصراف',
-    description: 'توثيق مخالفات التأخر والانصراف المبكر',
-    color: 'orange',
-    component: Form18,
-  },
-  {
-    id: 'form19',
-    number: '19',
-    title: 'نموذج حسم ساعات التأخر',
-    description: 'حساب وتوثيق حسم ساعات التأخر الشهرية',
-    color: 'red',
-    component: Form19,
-  },
-  {
-    id: 'form21',
-    number: '21',
-    title: 'قرار حسم غياب',
-    description: 'إصدار قرار رسمي لحسم أيام الغياب',
-    color: 'purple',
-    component: Form21,
-  },
-  {
-    id: 'leave',
-    number: null,
-    title: 'نموذج ترصيد الإجازات',
-    description: 'عرض رصيد الإجازات المتبقي للموظف',
-    color: 'blue',
-    component: FormLeaveBalance,
-  },
-  {
-    id: 'supervisor-faris',
-    number: null,
-    title: 'تصحيح مشرف في فارس',
-    description: 'طلب تصحيح بيانات موظف في نظام فارس (مشرف)',
-    color: 'teal',
-    component: FormSupervisorFaris,
-  },
-  {
-    id: 'manager-faris',
-    number: null,
-    title: 'تصحيح مدير في فارس',
-    description: 'طلب تصحيح بيانات موظف في نظام فارس (مدير)',
-    color: 'indigo',
-    component: FormManagerFaris,
-  },
+  { id: 'form18', number: '18', title: 'نموذج مساءلة تأخر / انصراف', description: 'مساءلة إلكترونية موحدة من الموظف حتى اعتماد المدير', icon: 'clock', component: Form18Unified },
+  { id: 'form19', number: '19', title: 'نموذج حسم ساعات التأخر', description: 'حساب وتوثيق حسم ساعات التأخر الشهرية', icon: 'hourglass', component: Form19 },
+  { id: 'form21', number: '21', title: 'قرار حسم غياب', description: 'إصدار قرار رسمي لحسم أيام الغياب', icon: 'gavel', component: Form21 },
+  { id: 'leave', number: null, title: 'نموذج ترصيد الإجازات', description: 'عرض رصيد الإجازات المتبقي للموظف', icon: 'calendar', component: FormLeaveBalance },
+  { id: 'supervisor-faris', number: null, title: 'تصحيح مشرف في فارس', description: 'طلب تصحيح بيانات موظف في نظام فارس (مشرف)', icon: 'userEdit', component: FormSupervisorFaris },
+  { id: 'manager-faris', number: null, title: 'تصحيح مدير في فارس', description: 'طلب تصحيح بيانات موظف في نظام فارس (مدير)', icon: 'shield', component: FormManagerFaris },
+  { id: 'electronic-statements', number: null, title: 'إدارة الإفادات الإلكترونية', description: 'إنشاء روابط الإفادات ومتابعة الردود والتوقيع الحي', icon: 'signature', component: ElectronicStatements },
+  // تسجيل التوقيع يتطلب حسابًا إداريًا، فلا يظهر إلا عند تفعيل تسجيل الدخول
+  { id: 'manager-signature', number: null, title: 'توقيع المدير المعتمد', description: 'تسجيل توقيع مدير المدرسة مرة واحدة ليُستدعى بالرقم السري في النماذج', icon: 'pen', component: ManagerSignatureSetup, requiresLogin: true },
 ]
 
-const COLOR_MAP = {
-  orange: { bg: 'bg-orange-100', text: 'text-orange-700', badge: 'bg-orange-500', border: 'border-orange-300', hover: 'hover:border-orange-400' },
-  red:    { bg: 'bg-red-100',    text: 'text-red-700',    badge: 'bg-red-500',    border: 'border-red-300',    hover: 'hover:border-red-400' },
-  purple: { bg: 'bg-purple-100', text: 'text-purple-700', badge: 'bg-purple-500', border: 'border-purple-300', hover: 'hover:border-purple-400' },
-  blue:   { bg: 'bg-blue-100',   text: 'text-blue-700',   badge: 'bg-blue-500',   border: 'border-blue-300',   hover: 'hover:border-blue-400' },
-  teal:   { bg: 'bg-teal-100',   text: 'text-teal-700',   badge: 'bg-teal-500',   border: 'border-teal-300',   hover: 'hover:border-teal-400' },
-  indigo: { bg: 'bg-indigo-100', text: 'text-indigo-700', badge: 'bg-indigo-500', border: 'border-indigo-300', hover: 'hover:border-indigo-400' },
+// أيقونات خطية موحدة لكل نموذج (بديل عن الألوان المتعددة)
+const ICON_PATHS = {
+  clock: 'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+  hourglass: 'M7 3h10M7 21h10M8 3c0 4 4 5 4 9s-4 5-4 9M16 3c0 4-4 5-4 9s4 5 4 9',
+  gavel: 'M14 4l6 6M11 7l6 6M12.5 5.5l-6 6 4 4 6-6M8.5 13.5L3 19l2 2 5.5-5.5M13 21h8',
+  calendar: 'M8 3v4M16 3v4M4 9h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM8 13h3M8 16h6',
+  userEdit: 'M10 11a4 4 0 100-8 4 4 0 000 8zM3 21v-1a6 6 0 016-6h2M15.5 20.5L21 15l-2-2-5.5 5.5-.5 2.5 2.5-.5z',
+  shield: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3zM9 12l2 2 4-4',
+  pen: 'M15 4l5 5L9 20H4v-5L15 4zM13 6l5 5',
+  signature: 'M3 17c3-6 5-9 7-9s-1 8 1 8 3-4 4-4 1 3 3 3h3M3 21h18',
+}
+const FormIcon = ({ name, className = 'w-6 h-6' }) => (
+  <svg aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d={ICON_PATHS[name]} /></svg>
+)
+
+// أيقونة سهم الرجوع: في الواجهة العربية يشير الرجوع إلى اليمين
+const BackIcon = () => (
+  <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M9 6l6 6-6 6" /></svg>
+)
+// أيقونة التقدم (فتح): تشير إلى اليسار في اتجاه القراءة العربي
+const ForwardIcon = () => (
+  <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M15 6l-6 6 6 6" /></svg>
+)
+
+const VISIBLE_FORMS = FORMS.filter(form => !form.requiresLogin || LOGIN_REQUIRED)
+
+// روابط حقيقية لكل نموذج (#/f/<id>) ليعمل التحديث وزر الرجوع في المتصفح
+const formFromHash = () => {
+  const hash = window.location.hash
+  if (hash.startsWith('#/form18/')) return 'form18'
+  if (hash.startsWith('#/statement/')) return 'electronic-statements'
+  const id = hash.startsWith('#/f/') ? decodeURIComponent(hash.slice(4)) : null
+  return VISIBLE_FORMS.some(form => form.id === id) ? id : null
 }
 
 export default function App() {
-  const [activeForm, setActiveForm] = useState(null)
-
-  const current = activeForm ? FORMS.find(f => f.id === activeForm) : null
+  const publicStatementRoute = window.location.hash.startsWith('#/statement/')
+  const publicForm18Route = window.location.hash.startsWith('#/form18/')
+  const publicRoute = publicStatementRoute || publicForm18Route
+  const [activeForm, setActiveFormState] = useState(formFromHash)
+  const current = activeForm ? FORMS.find(form => form.id === activeForm) : null
   const ActiveComponent = current?.component
 
+  useEffect(() => {
+    const onHash = () => { setActiveFormState(formFromHash()); window.scrollTo(0, 0) }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  useEffect(() => {
+    document.title = current ? `${current.title} | نظام النماذج الرسمية` : 'نظام النماذج الرسمية | إدارة التعليم بمحافظة جدة'
+  }, [current])
+
+  const setActiveForm = id => {
+    if (publicRoute) return
+    window.location.hash = id ? `#/f/${encodeURIComponent(id)}` : '#/'
+  }
+
   return (
-    <div className="min-h-screen bg-gray-100" dir="rtl">
-      {/* Header */}
-      <header className="no-print bg-green-800 text-white shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="bg-white rounded-full p-1.5">
-              <svg viewBox="0 0 40 40" className="w-8 h-8">
-                <circle cx="20" cy="20" r="19" fill="none" stroke="#006633" strokeWidth="1.5"/>
-                <text x="20" y="17" textAnchor="middle" fontSize="5" fill="#006633" fontWeight="bold">وزارة</text>
-                <text x="20" y="24" textAnchor="middle" fontSize="5" fill="#006633" fontWeight="bold">التعليم</text>
-              </svg>
+    <div className="min-h-screen bg-surface" dir="rtl">
+      <header className="no-print bg-brand text-white border-b-4 border-gold">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="bg-white rounded-xl p-1 shrink-0">
+              <img src="/ministry-logo.png" alt="شعار وزارة التعليم" width="40" height="40" className="w-10 h-10 object-contain" />
             </div>
-            <div>
-              <div className="font-bold text-lg leading-5">إدارة التعليم بمحافظة جدة</div>
-              <div className="text-green-200 text-xs">نظام النماذج الرسمية</div>
+            <div className="min-w-0">
+              <div className="font-bold text-base sm:text-lg leading-6">إدارة التعليم بمحافظة جدة</div>
+              <div className="text-white/75 text-xs">نظام النماذج الرسمية</div>
             </div>
           </div>
-          {activeForm && (
-            <button
-              onClick={() => setActiveForm(null)}
-              className="bg-white text-green-800 px-4 py-1.5 rounded-lg text-sm font-bold hover:bg-green-50 transition-colors"
-            >
-              ← العودة للرئيسية
-            </button>
-          )}
+          {activeForm && !publicRoute && <button type="button" onClick={() => setActiveForm(null)} className="shrink-0 inline-flex items-center gap-1.5 min-h-11 bg-white text-brand px-4 rounded-lg text-sm font-bold whitespace-nowrap hover:bg-brand-soft transition-colors"><BackIcon /><span className="hidden sm:inline">العودة للرئيسية</span><span className="sm:hidden">الرئيسية</span></button>}
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto px-4 py-6">
+        {publicRoute ? ActiveComponent && <ActiveComponent /> : <AdminGate>{session => (<>
         {!activeForm ? (
-          /* HOME PAGE */
           <>
-            {/* Welcome Banner */}
-            <div className="bg-white border border-green-200 rounded-2xl p-6 mb-8 flex items-center gap-4 shadow-sm">
-              <div className="bg-green-100 rounded-full p-4">
-                <svg className="w-10 h-10 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              </div>
-              <div>
-                <h2 className="text-xl font-bold text-gray-800 mb-1">مرحباً بك في نظام النماذج الرسمية</h2>
-                <p className="text-gray-600 text-sm">اختر النموذج المطلوب، وأدخل رقم الهوية الوطنية لجلب بيانات الموظف تلقائياً من قاعدة البيانات، ثم اطبع النموذج.</p>
-              </div>
-            </div>
+            <section className="mb-6">
+              <h1 className="text-2xl font-bold text-ink mb-1">النماذج الرسمية</h1>
+              <p className="text-ink-soft text-sm leading-6">اختر النموذج لتعبئته إلكترونيًا وطباعته بالصيغة الرسمية، أو افتح إدارة الإفادات لإرسال رابط إفادة يوقّع عليه الموظف.</p>
+            </section>
 
-            {/* Forms Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {FORMS.map(form => {
-                const c = COLOR_MAP[form.color]
-                return (
-                  <button
-                    key={form.id}
-                    onClick={() => setActiveForm(form.id)}
-                    className={`text-right bg-white border-2 ${c.border} ${c.hover} rounded-2xl p-5 shadow-sm hover:shadow-md transition-all duration-200 group`}
-                  >
-                    <div className="flex items-start justify-between mb-3">
-                      {form.number ? (
-                        <span className={`${c.badge} text-white text-xs font-bold px-3 py-1 rounded-full`}>
-                          نموذج {form.number}
-                        </span>
-                      ) : (
-                        <span className={`${c.badge} text-white text-xs font-bold px-3 py-1 rounded-full`}>
-                          نموذج
-                        </span>
-                      )}
-                      <div className={`${c.bg} rounded-lg p-2 group-hover:scale-110 transition-transform`}>
-                        <svg className={`w-5 h-5 ${c.text}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                      </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {VISIBLE_FORMS.map(form => (
+                <button type="button" key={form.id} onClick={() => setActiveForm(form.id)} className="text-right bg-white border border-line hover:border-brand rounded-2xl p-5 shadow-sm hover:shadow-md transition-[border-color,box-shadow] duration-200 group flex gap-4 items-start">
+                  <div className="bg-brand-soft text-brand rounded-xl p-2.5 shrink-0 group-hover:bg-brand group-hover:text-white transition-colors"><FormIcon name={form.icon} /></div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <h2 className="font-bold text-ink text-base">{form.title}</h2>
+                      {form.number && <span className="text-xs font-bold text-brand bg-brand-soft px-2 py-0.5 rounded-md">نموذج {form.number}</span>}
                     </div>
-                    <h3 className="font-bold text-gray-800 mb-1 text-sm">{form.title}</h3>
-                    <p className="text-gray-500 text-xs leading-5">{form.description}</p>
-                    <div className={`mt-3 text-xs font-bold ${c.text} flex items-center gap-1`}>
-                      <span>فتح النموذج</span>
-                      <span>←</span>
-                    </div>
-                  </button>
-                )
-              })}
+                    <p className="text-ink-soft text-sm leading-6">{form.description}</p>
+                    <div className="mt-2 text-sm font-bold text-brand flex items-center gap-1"><span>{form.id === 'electronic-statements' ? 'فتح الإدارة' : 'فتح النموذج'}</span><ForwardIcon /></div>
+                  </div>
+                </button>
+              ))}
             </div>
-
-            {/* Info footer */}
-            <div className="mt-8 text-center text-xs text-gray-400">
-              يتم جلب بيانات الموظفين تلقائياً من جداول supervisors و vice_principals في قاعدة بيانات Supabase
-            </div>
+            <p className="mt-8 text-center text-xs text-ink-soft">تُجلب بيانات الموظفين تلقائيًا عند البحث برقم الهوية.</p>
+            {session && <div className="mt-2 text-center text-xs text-ink-soft">{session.user.email} · <button type="button" onClick={() => supabase.auth.signOut()} className="btn-ghost text-xs min-h-11">تسجيل الخروج</button></div>}
           </>
         ) : (
-          /* FORM PAGE */
           <div>
-            <div className="no-print mb-4 flex items-center gap-3">
-              <button
-                onClick={() => setActiveForm(null)}
-                className="text-green-700 hover:text-green-900 text-sm font-bold"
-              >
-                ← الرئيسية
-              </button>
-              <span className="text-gray-400">/</span>
-              <span className="text-gray-700 text-sm font-bold">{current?.title}</span>
-            </div>
+            {!publicRoute && <nav aria-label="مسار التنقل" className="no-print mb-4 flex items-center gap-2 text-sm"><button type="button" onClick={() => setActiveForm(null)} className="inline-flex items-center min-h-11 text-brand hover:text-brand-mid font-bold hover:underline underline-offset-4">الرئيسية</button><span className="text-gray-500" aria-hidden="true">/</span><span className="text-gray-700 font-bold" aria-current="page">{current?.title}</span></nav>}
             {ActiveComponent && <ActiveComponent />}
           </div>
         )}
+        </>)}</AdminGate>}
       </main>
     </div>
   )
