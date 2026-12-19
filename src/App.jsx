@@ -8,6 +8,7 @@ import FormSupervisorFaris from './forms/FormSupervisorFaris'
 import FormManagerFaris from './forms/FormManagerFaris'
 import ElectronicStatements from './forms/ElectronicStatements'
 import ManagerSignatureSetup from './forms/ManagerSignatureSetup'
+import Icon from './components/Icon'
 
 const FORMS = [
   { id: 'form18', number: '18', title: 'نموذج مساءلة تأخر / انصراف', description: 'تعبئة المساءلة إلكترونيًا مع توقيع الموظف واستدعاء توقيع المدير، ثم الطباعة', icon: 'clock', component: Form18Paper },
@@ -19,34 +20,16 @@ const FORMS = [
   // مخفية مؤقتًا: جداولها غير موجودة في قاعدة النماذج بعد (انظر supabase/PHASE3_DEPLOY.md)
   { id: 'electronic-statements', number: null, title: 'إدارة الإفادات الإلكترونية', description: 'إنشاء روابط الإفادات ومتابعة الردود والتوقيع الحي', icon: 'signature', component: ElectronicStatements , hidden: true },
   // الصفحة الوحيدة التي تتطلب الدخول، ولمدراء نظام النماذج فقط
-  { id: 'manager-signature', number: null, title: 'توقيع المدير المعتمد', description: 'تسجيل توقيع مدير المدرسة مرة واحدة ليُستدعى بالرقم السري في النماذج', icon: 'pen', component: ManagerSignatureSetup },
+  { id: 'manager-signature', number: null, title: 'توقيع المدير المعتمد', description: 'تسجيل توقيع مدير المدرسة مرة واحدة ليُستدعى بالرقم السري في النماذج', icon: 'pen', component: ManagerSignatureSetup, section: 'settings' },
 ]
 
-// أيقونات خطية موحدة لكل نموذج (بديل عن الألوان المتعددة)
-const ICON_PATHS = {
-  clock: 'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
-  hourglass: 'M7 3h10M7 21h10M8 3c0 4 4 5 4 9s-4 5-4 9M16 3c0 4-4 5-4 9s4 5 4 9',
-  gavel: 'M14 4l6 6M11 7l6 6M12.5 5.5l-6 6 4 4 6-6M8.5 13.5L3 19l2 2 5.5-5.5M13 21h8',
-  calendar: 'M8 3v4M16 3v4M4 9h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM8 13h3M8 16h6',
-  userEdit: 'M10 11a4 4 0 100-8 4 4 0 000 8zM3 21v-1a6 6 0 016-6h2M15.5 20.5L21 15l-2-2-5.5 5.5-.5 2.5 2.5-.5z',
-  shield: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3zM9 12l2 2 4-4',
-  pen: 'M15 4l5 5L9 20H4v-5L15 4zM13 6l5 5',
-  signature: 'M3 17c3-6 5-9 7-9s-1 8 1 8 3-4 4-4 1 3 3 3h3M3 21h18',
-}
-const FormIcon = ({ name, className = 'w-6 h-6' }) => (
-  <svg aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d={ICON_PATHS[name]} /></svg>
-)
-
-// أيقونة سهم الرجوع: في الواجهة العربية يشير الرجوع إلى اليمين
-const BackIcon = () => (
-  <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M9 6l6 6-6 6" /></svg>
-)
-// أيقونة التقدم (فتح): تشير إلى اليسار في اتجاه القراءة العربي
-const ForwardIcon = () => (
-  <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M15 6l-6 6 6 6" /></svg>
-)
+const FormIcon = ({ name }) => <Icon name={name} className="w-6 h-6" />
+const BackIcon = () => <Icon name="chevronStart" className="w-4 h-4" strokeWidth={2.2} />
+const ForwardIcon = () => <Icon name="chevronEnd" className="w-4 h-4" strokeWidth={2.2} />
 
 const VISIBLE_FORMS = FORMS.filter(form => !form.hidden)
+const FORM_CARDS = VISIBLE_FORMS.filter(form => form.section !== 'settings')
+const SETTINGS_CARDS = VISIBLE_FORMS.filter(form => form.section === 'settings')
 
 // روابط حقيقية لكل نموذج (#/f/<id>) ليعمل التحديث وزر الرجوع في المتصفح
 const formFromHash = () => {
@@ -55,6 +38,23 @@ const formFromHash = () => {
   if (hash.startsWith('#/statement/')) return 'electronic-statements'
   const id = hash.startsWith('#/f/') ? decodeURIComponent(hash.slice(4)) : null
   return VISIBLE_FORMS.some(form => form.id === id) ? id : null
+}
+
+function FormCard({ form, onOpen, locked = false }) {
+  return (
+    <button type="button" onClick={() => onOpen(form.id)} className="text-right bg-white border border-line hover:border-brand rounded-2xl p-5 shadow-sm hover:shadow-md transition-[border-color,box-shadow] duration-200 group flex gap-4 items-start">
+      <div className="bg-brand-soft text-brand rounded-xl p-2.5 shrink-0 group-hover:bg-brand group-hover:text-white transition-colors"><FormIcon name={form.icon} /></div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2 mb-1 flex-wrap">
+          <h3 className="font-bold text-ink text-base">{form.title}</h3>
+          {form.number && <span className="text-xs font-bold text-brand bg-brand-soft px-2 py-0.5 rounded-md tabular-nums">نموذج {form.number}</span>}
+          {locked && <span className="inline-flex items-center gap-1 text-xs font-bold text-ink-soft bg-surface border border-line px-2 py-0.5 rounded-md"><Icon name="lock" className="w-3.5 h-3.5" />بالرقم السري</span>}
+        </div>
+        <p className="text-ink-soft text-sm leading-6">{form.description}</p>
+        <div className="mt-2 text-sm font-bold text-brand flex items-center gap-1"><span>{locked ? 'فتح الصفحة' : 'فتح النموذج'}</span><ForwardIcon /></div>
+      </div>
+    </button>
+  )
 }
 
 export default function App() {
@@ -90,7 +90,7 @@ export default function App() {
               <img src="/ministry-logo.png" alt="شعار وزارة التعليم" width="40" height="40" className="w-10 h-10 object-contain" />
             </div>
             <div className="min-w-0">
-              <div className="font-bold text-base sm:text-lg leading-6">إدارة التعليم بمحافظة جدة</div>
+              <div className="font-bold text-sm sm:text-lg leading-6 truncate">إدارة التعليم بمحافظة جدة</div>
               <div className="text-white/75 text-xs">نظام النماذج الرسمية</div>
             </div>
           </div>
@@ -108,21 +108,16 @@ export default function App() {
             </section>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {VISIBLE_FORMS.map(form => (
-                <button type="button" key={form.id} onClick={() => setActiveForm(form.id)} className="text-right bg-white border border-line hover:border-brand rounded-2xl p-5 shadow-sm hover:shadow-md transition-[border-color,box-shadow] duration-200 group flex gap-4 items-start">
-                  <div className="bg-brand-soft text-brand rounded-xl p-2.5 shrink-0 group-hover:bg-brand group-hover:text-white transition-colors"><FormIcon name={form.icon} /></div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <h2 className="font-bold text-ink text-base">{form.title}</h2>
-                      {form.number && <span className="text-xs font-bold text-brand bg-brand-soft px-2 py-0.5 rounded-md">نموذج {form.number}</span>}
-                    </div>
-                    <p className="text-ink-soft text-sm leading-6">{form.description}</p>
-                    <div className="mt-2 text-sm font-bold text-brand flex items-center gap-1"><span>{form.id === 'electronic-statements' ? 'فتح الإدارة' : 'فتح النموذج'}</span><ForwardIcon /></div>
-                  </div>
-                </button>
-              ))}
+              {FORM_CARDS.map(form => <FormCard key={form.id} form={form} onOpen={setActiveForm} />)}
             </div>
-            <p className="mt-8 text-center text-xs text-ink-soft">تُجلب بيانات الموظفين تلقائيًا عند البحث برقم الهوية.</p>
+
+            <section aria-labelledby="settings-title" className="mt-10 pt-6 border-t border-line">
+              <h2 id="settings-title" className="flex items-center gap-2 text-base font-bold text-ink mb-3"><Icon name="settings" className="w-5 h-5 text-brand" />الإعدادات</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {SETTINGS_CARDS.map(form => <FormCard key={form.id} form={form} onOpen={setActiveForm} locked />)}
+              </div>
+            </section>
+            <p className="mt-8 flex items-center justify-center gap-1.5 text-center text-xs text-ink-soft"><Icon name="search" className="w-4 h-4" />تُجلب بيانات الموظفين تلقائيًا عند البحث برقم الهوية.</p>
           </>
         ) : (
           <div>

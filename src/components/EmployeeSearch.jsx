@@ -1,4 +1,5 @@
 import React, { useId, useState } from 'react'
+import Icon from './Icon'
 import { fetchEmployeeByIdNumber } from '../lib/supabase'
 
 export default function EmployeeSearch({ onEmployeeFound, label = 'هوية الموظف' }) {
@@ -88,14 +89,14 @@ export default function EmployeeSearch({ onEmployeeFound, label = 'هوية ال
           disabled={loading}
           className="btn-primary shrink-0 px-6"
         >
-          {loading ? 'جاري البحث...' : 'بحث'}
+          <Icon name="search" />{loading ? 'جاري البحث...' : 'بحث'}
         </button>
       </div>
       {error && (
         <p id={errorId} role="alert" className="mt-2 text-red-700 text-sm">{error}</p>
       )}
       {notFound && !manualOpen && (
-        <button type="button" onClick={() => setManualOpen(true)} className="btn-ghost mt-1 -ms-3">إدخال بيانات الموظف يدويًا</button>
+        <button type="button" onClick={() => setManualOpen(true)} className="btn-ghost mt-1 -ms-3"><Icon name="userPlus" />إدخال بيانات الموظف يدويًا</button>
       )}
       {manualOpen && (
         <fieldset className="mt-3 border-t border-line pt-3">
@@ -110,7 +111,7 @@ export default function EmployeeSearch({ onEmployeeFound, label = 'هوية ال
           </div>
           {manualError && <p role="alert" className="mt-2 text-red-700 text-sm">{manualError}</p>}
           <div className="mt-3 flex gap-2">
-            <button type="button" onClick={applyManual} className="btn-primary">اعتماد البيانات</button>
+            <button type="button" onClick={applyManual} className="btn-primary"><Icon name="check" />اعتماد البيانات</button>
             <button type="button" onClick={() => setManualOpen(false)} className="btn-neutral">إلغاء</button>
           </div>
         </fieldset>

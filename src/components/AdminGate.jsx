@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useState } from 'react'
+import Icon from './Icon'
 import { supabase } from '../lib/supabase'
 
 // بوابة مدير نظام النماذج: دخول بالرقم السري فقط (مثل بوابة المدير في منظومة المساءلات).
@@ -33,9 +34,9 @@ export default function AdminGate({ children }) {
   return (
     <>
       <div className="no-print mb-3 flex flex-wrap items-center justify-end gap-x-2 text-sm text-ink-soft">
-        <span>بوابة المدير: <b className="text-ink">{portal.name}</b></span>
+        <span className="me-auto inline-flex items-center gap-2 bg-brand-soft text-brand rounded-lg px-3 py-1.5"><Icon name="shield" className="w-4 h-4" />بوابة المدير: <b className="text-ink">{portal.name}</b></span>
         <ChangePin token={portal.token} onExpired={expired} />
-        <button type="button" onClick={logout} className="btn-ghost">تسجيل الخروج</button>
+        <button type="button" onClick={logout} className="btn-ghost"><Icon name="logout" className="w-4 h-4" />تسجيل الخروج</button>
       </div>
       {children({ token: portal.token, onExpired: expired })}
     </>
@@ -63,6 +64,7 @@ function PinLogin({ onLogin }) {
   return (
     <form onSubmit={submit} className="max-w-sm mx-auto mt-10 bg-white border border-line rounded-2xl p-6 shadow-sm space-y-4">
       <div>
+        <div className="mb-3 inline-flex bg-brand-soft text-brand rounded-xl p-2.5"><Icon name="lock" className="w-6 h-6" /></div>
         <h1 className="text-xl font-bold text-ink">بوابة المدير</h1>
         <p className="text-sm text-ink-soft mt-1">تسجيل توقيعات مدراء المدارس متاح لمدير النظام فقط. ادخل بالرقم السري.</p>
       </div>
@@ -71,7 +73,7 @@ function PinLogin({ onLogin }) {
           value={pin} onChange={e => setPin(e.target.value)} aria-invalid={error ? 'true' : undefined} />
       </label>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      <button type="submit" className="btn-primary btn-block" disabled={busy}>{busy ? 'جارٍ الدخول...' : 'دخول'}</button>
+      <button type="submit" className="btn-primary btn-block" disabled={busy}><Icon name="lock" />{busy ? 'جارٍ الدخول...' : 'دخول'}</button>
       <p className="text-xs text-ink-soft">بعد 5 محاولات خاطئة يُقفل الدخول 5 دقائق.</p>
     </form>
   )
@@ -99,7 +101,7 @@ function ChangePin({ token, onExpired }) {
     setMessage({ ok: true, text: 'تم تغيير الرقم السري.' })
   }
 
-  if (!open) return <button type="button" onClick={() => { setOpen(true); setMessage(null) }} className="btn-ghost">تغيير الرقم السري</button>
+  if (!open) return <button type="button" onClick={() => { setOpen(true); setMessage(null) }} className="btn-ghost"><Icon name="key" className="w-4 h-4" />تغيير الرقم السري</button>
 
   const input = (key, label, autoComplete) => (
     <label className="block text-sm font-bold">{label}

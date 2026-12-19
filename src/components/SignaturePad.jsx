@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react'
+import Icon from './Icon'
 
 /**
  * لوحة توقيع حي موحّدة (فأرة أو لمس)، تُرجع صورة PNG بصيغة data URL عبر onChange.
@@ -87,7 +88,7 @@ export default function SignaturePad({ onChange, height = 170, className = '' })
       />
       <div className="flex items-center justify-between gap-3 mt-1">
         <span className="text-xs text-ink-soft">وقّع داخل الإطار بالإصبع أو الفأرة</span>
-        <button type="button" onClick={clear} className="min-h-11 px-3 -me-3 text-sm font-bold text-red-700 hover:underline underline-offset-4">مسح التوقيع</button>
+        <button type="button" onClick={clear} className="inline-flex items-center gap-1.5 min-h-11 px-3 -me-3 rounded-lg text-sm font-bold text-red-700 hover:bg-red-50 transition-colors"><Icon name="eraser" className="w-4 h-4" />مسح التوقيع</button>
       </div>
     </div>
   )

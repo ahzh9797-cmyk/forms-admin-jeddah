@@ -169,3 +169,13 @@ body {
   .btn-ghost { @apply btn px-3 text-brand hover:bg-brand-soft; }
   .btn-block { @apply w-full min-h-12 text-base; }
 }
+
+/* لوحة إدخال بيانات النموذج: بطاقة بيضاء موحدة فوق خلفية الصفحة */
+@layer components {
+  .panel { @apply bg-white border border-line rounded-2xl p-4 sm:p-5; }
+}
+
+/* تحديد النص وأشرطة التمرير بألوان الهوية */
+::selection { background: #CFE5D8; color: #17211B; }
+.form-scroll { scrollbar-color: #9FBFAE transparent; scrollbar-width: thin; }
+input, textarea { caret-color: #0F5132; }

@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import Icon from '../components/Icon'
 import { supabase } from '../lib/supabase'
 import SignaturePad from '../components/SignaturePad'
 import AdminGate from '../components/AdminGate'
@@ -46,7 +47,7 @@ function SetupForm({ portal }) {
   return (
     <form onSubmit={save} className="max-w-2xl bg-white border border-line rounded-2xl p-5 space-y-4">
       <div>
-        <h1 className="text-xl font-bold text-ink">توقيع المدير المعتمد</h1>
+        <h1 className="flex items-center gap-2 text-xl font-bold text-ink"><Icon name="pen" className="w-6 h-6 text-brand" />توقيع المدير المعتمد</h1>
         <p className="text-sm text-ink-soft mt-1">يُسجَّل مرة واحدة لكل مدير. عند اعتماد أي نموذج يُدخل المدير رقمه السري فيُستدعى توقيعه، ولا يرسمه من جديد.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -60,7 +61,7 @@ function SetupForm({ portal }) {
         <SignaturePad key={padKey} onChange={setSignature} height={170} />
       </div>
       {message && <p role={message.ok ? 'status' : 'alert'} className={`text-sm ${message.ok ? 'text-brand font-bold' : 'text-red-700'}`}>{message.text}</p>}
-      <button type="submit" className="btn-primary" disabled={busy}>{busy ? 'جارٍ الحفظ...' : 'حفظ التوقيع المعتمد'}</button>
+      <button type="submit" className="btn-primary" disabled={busy}><Icon name="check" />{busy ? 'جارٍ الحفظ...' : 'حفظ التوقيع المعتمد'}</button>
     </form>
   )
 }
