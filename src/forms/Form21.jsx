@@ -1,9 +1,13 @@
 import React, { useState } from 'react'
 import FormHeader from '../components/FormHeader'
 import EmployeeSearch from '../components/EmployeeSearch'
+import ElectronicSignatures, { SignatureMark } from '../components/ElectronicSignatures'
+
+const SIGNATURE_ROLES = [{ key: 'manager', label: 'مدير المدرسة', mode: 'recall' }]
 
 export default function Form21() {
   const [employee, setEmployee] = useState(null)
+  const [sigs, setSigs] = useState({})
   const [formData, setFormData] = useState({
     school: '',
     decision_number: '',
@@ -21,44 +25,52 @@ export default function Form21() {
     <div>
       <EmployeeSearch onEmployeeFound={setEmployee} label="ابحث عن الموظف برقم الهوية الوطنية" />
 
-      <div className="no-print mb-4 grid grid-cols-3 gap-4">
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">اسم المدرسة</label>
-          <input className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={formData.school} onChange={e => set('school', e.target.value)} placeholder="اسم المدرسة..." />
-        </div>
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">رقم القرار</label>
-          <input className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={formData.decision_number} onChange={e => set('decision_number', e.target.value)} placeholder="رقم القرار..." />
-        </div>
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">الشهر</label>
-          <input className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={formData.month} onChange={e => set('month', e.target.value)} placeholder="الشهر الهجري..." />
-        </div>
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">أيام الغياب</label>
-          <input type="number" className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={formData.absence_days} onChange={e => set('absence_days', e.target.value)} min="1" />
-        </div>
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">نوع الغياب</label>
-          <select className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={formData.absence_type} onChange={e => set('absence_type', e.target.value)}>
+      <div className="no-print mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">اسم المدرسة</span>
+          <input className="input text-sm" value={formData.school} onChange={e => set('school', e.target.value)} placeholder="اسم المدرسة..." />
+        </label>
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">رقم القرار</span>
+          <input className="input text-sm" value={formData.decision_number} onChange={e => set('decision_number', e.target.value)} placeholder="رقم القرار..." />
+        </label>
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">الشهر</span>
+          <input className="input text-sm" value={formData.month} onChange={e => set('month', e.target.value)} placeholder="الشهر الهجري..." />
+        </label>
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">أيام الغياب</span>
+          <input type="number" inputMode="numeric" className="input text-sm" value={formData.absence_days} onChange={e => set('absence_days', e.target.value)} min="1" />
+        </label>
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">نوع الغياب</span>
+          <select className="input text-sm" value={formData.absence_type} onChange={e => set('absence_type', e.target.value)}>
             <option>غياب بدون عذر</option>
             <option>غياب بدون إشعار</option>
             <option>تغيب مستمر</option>
           </select>
-        </div>
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">مبلغ الحسم (ريال)</label>
-          <input type="number" className="w-full border border-gray-300 rounded px-3 py-2 text-sm" value={formData.deduction_amount} onChange={e => set('deduction_amount', e.target.value)} placeholder="0" />
-        </div>
+        </label>
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-700 mb-1">مبلغ الحسم (ريال)</span>
+          <input type="number" inputMode="decimal" className="input text-sm" value={formData.deduction_amount} onChange={e => set('deduction_amount', e.target.value)} placeholder="0" />
+        </label>
+        <label className="block sm:col-span-2 lg:col-span-3">
+          <span className="block text-sm font-bold text-gray-700 mb-1">ملاحظات (اختياري)</span>
+          <textarea className="input text-sm" rows={2} value={formData.notes} onChange={e => set('notes', e.target.value)} placeholder="تظهر في القرار المطبوع عند تعبئتها..." />
+        </label>
       </div>
 
       <div className="no-print mb-4 flex justify-end">
-        <button onClick={() => window.print()} className="bg-green-700 hover:bg-green-800 text-white px-8 py-2 rounded-lg font-bold text-sm">
+        <button type="button" onClick={() => window.print()} className="btn-primary px-8">
           طباعة القرار
         </button>
       </div>
 
       {/* PRINTABLE FORM */}
+      <ElectronicSignatures roles={SIGNATURE_ROLES} value={sigs} onChange={setSigs} />
+
+      <p className="no-print sm:hidden text-xs text-gray-600 mb-2">معاينة النموذج الرسمي: اسحب أفقيًا لعرضه كاملًا.</p>
+      <div className="form-scroll">
       <div className="form-page official-form bg-white shadow-lg rounded-lg p-8 max-w-3xl mx-auto text-sm" style={{ direction: 'rtl' }}>
         <FormHeader formNumber="21" formTitle="قرار حسم غياب" />
 
@@ -71,7 +83,7 @@ export default function Form21() {
 
         {/* Employee Data */}
         <div className="border-2 border-gray-700 rounded mb-4">
-          <div className="bg-green-800 text-white text-center py-1 font-bold text-xs">بيانات الموظف</div>
+          <div className="bg-brand text-white text-center py-1 font-bold text-xs">بيانات الموظف</div>
           <table className="form-table text-xs">
             <tbody>
               <tr>
@@ -92,7 +104,7 @@ export default function Form21() {
 
         {/* Decision Body */}
         <div className="border-2 border-gray-700 rounded mb-4 p-4">
-          <div className="font-bold text-center text-xs mb-3 bg-green-800 text-white py-1 -mx-4 -mt-4 mb-4">نص القرار</div>
+          <div className="font-bold text-center text-xs mb-3 bg-brand text-white py-1 -mx-4 -mt-4 mb-4">نص القرار</div>
           <p className="text-xs leading-8 text-justify">
             بناءً على الصلاحيات الممنوحة وعلى المادة (43) من نظام الخدمة المدنية ولوائحه التنفيذية، وبعد التحقق من&nbsp;
             <span className="font-bold underline">{formData.absence_type}</span>
@@ -132,10 +144,10 @@ export default function Form21() {
           <div>
             <div className="font-bold mb-2">مدير المدرسة</div>
             <div className="stamp-box mx-auto mb-2" style={{ width: 100, height: 80 }}>
-              <span className="text-gray-300 text-xs">الختم الرسمي</span>
+              <span className="text-gray-500 text-xs">الختم الرسمي</span>
             </div>
-            <div className="border-b border-gray-500 mb-1">التوقيع: ___________________</div>
-            <div>التاريخ: _______________</div>
+            {sigs.manager ? <SignatureMark entry={sigs.manager} label="توقيع مدير المدرسة" /> : <div className="border-b border-gray-500 mb-1">التوقيع: ___________________</div>}
+            <div>التاريخ: {sigs.manager ? `${sigs.manager.date}هـ` : '_______________'}</div>
           </div>
         </div>
 
@@ -143,6 +155,7 @@ export default function Form21() {
         <div className="mt-4 border-t border-gray-200 pt-2 text-center text-xs text-gray-500">
           يُحفظ هذا القرار في ملف الموظف ويُرسل صورة منه إلى إدارة التعليم
         </div>
+      </div>
       </div>
     </div>
   )

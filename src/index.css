@@ -2,13 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-  font-family: 'Cairo', 'Noto Naskh Arabic', 'Amiri', Arial, sans-serif;
-}
+p { text-wrap: pretty; }
+
+input::placeholder, textarea::placeholder { color: #66736B; opacity: 1; }
 
 body {
   direction: rtl;
-  background-color: #f3f4f6;
+  font-family: 'Tajawal', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  background-color: #F6F8F7;
+  color: #17211B;
 }
 
 /* ===== PRINT STYLES ===== */
@@ -23,12 +25,25 @@ body {
     display: none !important;
   }
 
+  .bg-surface {
+    background: white !important;
+  }
+
   .print-only {
     display: block !important;
   }
 
+  .form-scroll {
+    overflow: visible !important;
+  }
+
+  .form-scroll > .form-page {
+    min-width: 0 !important;
+  }
+
   .form-page {
     box-shadow: none !important;
+    border-radius: 0 !important;
     margin: 0 !important;
     padding: 15mm 20mm !important;
     width: 100% !important;
@@ -48,7 +63,6 @@ body {
 /* Official form styles */
 .official-form {
   background: white;
-  font-family: 'Cairo', 'Noto Naskh Arabic', Arial, sans-serif;
   direction: rtl;
 }
 
@@ -65,8 +79,57 @@ body {
 }
 
 .form-table th {
-  background-color: #e8f5e9;
+  background-color: #E9F3ED;
   font-weight: 700;
+}
+
+/* رؤوس جداول البيانات: خلفية الهوية ونص أبيض بتباين كافٍ */
+.form-table thead th {
+  background-color: #0F5132;
+  color: #fff;
+}
+
+/* الحفاظ على ألوان النموذج الرسمي عند الطباعة */
+.official-form,
+.form-page {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* حاوية معاينة النموذج الرسمي: تمرير أفقي داخلي بدل انزلاق الصفحة كاملة */
+.form-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  padding-bottom: 4px;
+}
+
+.form-scroll > .form-page {
+  min-width: 720px;
+}
+
+/* النموذج التفاعلي (نموذج 18): يتكيف مع عرض الجوال */
+@media screen and (max-width: 640px) {
+  .form-fluid {
+    padding: 16px 12px !important;
+    min-height: 0 !important;
+  }
+}
+
+/* حقل الإدخال الموحد */
+.input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #d1d5db;
+  border-radius: .75rem;
+  padding: .65rem .8rem;
+  background: #fff;
+}
+
+.input:focus {
+  border-color: #0F5132;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(15, 81, 50, .2);
 }
 
 .underline-field {
@@ -86,40 +149,23 @@ body {
   text-align: center;
 }
 
-/* Sidebar navigation */
-.sidebar-link {
-  display: block;
-  padding: 10px 16px;
-  border-radius: 8px;
-  margin-bottom: 4px;
-  text-decoration: none;
-  color: #374151;
-  font-size: 14px;
-  transition: all 0.2s;
+
+/* مؤشر تركيز واضح للوحة المفاتيح في جميع العناصر التفاعلية */
+:focus-visible {
+  outline: 3px solid #0F5132;
+  outline-offset: 2px;
 }
 
-.sidebar-link:hover {
-  background-color: #d1fae5;
-  color: #065f46;
+.input:focus-visible {
+  outline: none;
 }
 
-.sidebar-link.active {
-  background-color: #006633;
-  color: white;
-}
-
-/* Form number badge */
-.form-badge {
-  background: #006633;
-  color: white;
-  border-radius: 50%;
-  width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 700;
-  margin-left: 8px;
-  flex-shrink: 0;
+/* أزرار موحدة: أساسي / ثانوي / نصي */
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 min-h-11 px-5 rounded-lg font-bold text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-brand text-white hover:bg-brand-mid; }
+  .btn-secondary { @apply btn border-2 border-brand text-brand bg-white hover:bg-brand-soft; }
+  .btn-neutral { @apply btn border-2 border-line text-ink bg-white hover:bg-surface; }
+  .btn-ghost { @apply btn px-3 text-brand hover:bg-brand-soft; }
+  .btn-block { @apply w-full min-h-12 text-base; }
 }
