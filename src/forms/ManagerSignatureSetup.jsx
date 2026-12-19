@@ -1,9 +1,14 @@
 import React, { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import SignaturePad from '../components/SignaturePad'
+import AdminGate from '../components/AdminGate'
 
 /** تسجيل توقيع مدير المدرسة المعتمد مرة واحدة، ليُستدعى لاحقًا بالرقم السري في النماذج */
 export default function ManagerSignatureSetup() {
+  return <AdminGate><SetupForm /></AdminGate>
+}
+
+function SetupForm() {
   const [form, setForm] = useState({ name: '', school: '', pin: '', pin2: '' })
   const [signature, setSignature] = useState('')
   const [busy, setBusy] = useState(false)
@@ -20,8 +25,7 @@ export default function ManagerSignatureSetup() {
     })
     setBusy(false)
     if (error) {
-      const missing = error.code === 'PGRST202' || /could not find the function/i.test(error.message || '')
-      return setMessage({ ok: false, text: missing ? 'الخدمة غير مفعّلة بعد في قاعدة البيانات (manager_signatures.sql).' : error.message })
+      return setMessage({ ok: false, text: /[\u0600-\u06FF]/.test(error.message || '') ? error.message : 'تعذر حفظ التوقيع. حاول مرة أخرى.' })
     }
     setForm({ name: '', school: '', pin: '', pin2: '' })
     setMessage({ ok: true, text: 'تم حفظ التوقيع المعتمد. يُستدعى الآن في النماذج بالرقم السري.' })
