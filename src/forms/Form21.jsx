@@ -1,9 +1,13 @@
 import React, { useState } from 'react'
 import FormHeader from '../components/FormHeader'
 import EmployeeSearch from '../components/EmployeeSearch'
+import ElectronicSignatures, { SignatureMark } from '../components/ElectronicSignatures'
+
+const SIGNATURE_ROLES = [{ key: 'manager', label: 'مدير المدرسة', mode: 'recall' }]
 
 export default function Form21() {
   const [employee, setEmployee] = useState(null)
+  const [sigs, setSigs] = useState({})
   const [formData, setFormData] = useState({
     school: '',
     decision_number: '',
@@ -63,6 +67,8 @@ export default function Form21() {
       </div>
 
       {/* PRINTABLE FORM */}
+      <ElectronicSignatures roles={SIGNATURE_ROLES} value={sigs} onChange={setSigs} />
+
       <p className="no-print sm:hidden text-xs text-gray-600 mb-2">معاينة النموذج الرسمي: اسحب أفقيًا لعرضه كاملًا.</p>
       <div className="form-scroll">
       <div className="form-page official-form bg-white shadow-lg rounded-lg p-8 max-w-3xl mx-auto text-sm" style={{ direction: 'rtl' }}>
@@ -138,10 +144,10 @@ export default function Form21() {
           <div>
             <div className="font-bold mb-2">مدير المدرسة</div>
             <div className="stamp-box mx-auto mb-2" style={{ width: 100, height: 80 }}>
-              <span className="text-gray-300 text-xs">الختم الرسمي</span>
+              <span className="text-gray-500 text-xs">الختم الرسمي</span>
             </div>
-            <div className="border-b border-gray-500 mb-1">التوقيع: ___________________</div>
-            <div>التاريخ: _______________</div>
+            {sigs.manager ? <SignatureMark entry={sigs.manager} label="توقيع مدير المدرسة" /> : <div className="border-b border-gray-500 mb-1">التوقيع: ___________________</div>}
+            <div>التاريخ: {sigs.manager ? `${sigs.manager.date}هـ` : '_______________'}</div>
           </div>
         </div>
 

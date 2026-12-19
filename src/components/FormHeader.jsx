@@ -27,7 +27,7 @@ export default function FormHeader({ formNumber, formTitle, year = currentAcadem
 
       {/* Form Title */}
       <div className="bg-brand text-white py-2 px-4 rounded mt-2">
-        <h1 className="text-base font-bold tracking-wide">{formTitle}</h1>
+        <h1 className="text-base font-bold">{formTitle}</h1>
       </div>
     </div>
   )

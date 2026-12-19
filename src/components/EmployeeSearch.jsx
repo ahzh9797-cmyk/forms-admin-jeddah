@@ -5,6 +5,10 @@ export default function EmployeeSearch({ onEmployeeFound, label = 'هوية ال
   const [idNumber, setIdNumber] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [notFound, setNotFound] = useState(false)
+  const [manualOpen, setManualOpen] = useState(false)
+  const [manual, setManual] = useState({ full_name: '', job_title: '', mobile: '' })
+  const [manualError, setManualError] = useState('')
   const inputId = useId()
   const errorId = `${inputId}-error`
 
@@ -15,13 +19,16 @@ export default function EmployeeSearch({ onEmployeeFound, label = 'هوية ال
     }
     setLoading(true)
     setError('')
+    setNotFound(false)
+    setManualOpen(false)
     try {
       const employee = await fetchEmployeeByIdNumber(idNumber.trim())
       if (employee) {
         onEmployeeFound(employee)
         setError('')
       } else {
-        setError('لم يتم العثور على موظف بهذا الرقم')
+        setError('لم يُعثر على موظف بهذا الرقم. تأكد من الرقم أو أدخل بياناته يدويًا.')
+        setNotFound(true)
         onEmployeeFound(null)
       }
     } catch (err) {
@@ -29,6 +36,29 @@ export default function EmployeeSearch({ onEmployeeFound, label = 'هوية ال
     } finally {
       setLoading(false)
     }
+  }
+
+  // بيانات يدوية بنفس أسماء الحقول التي تقرؤها النماذج
+  const applyManual = () => {
+    const id = idNumber.trim()
+    if (!manual.full_name.trim() || !manual.job_title.trim()) {
+      setManualError('الاسم والوظيفة مطلوبان')
+      return
+    }
+    if (!/^\d{10}$/.test(id)) {
+      setManualError('رقم الهوية يجب أن يكون 10 أرقام')
+      return
+    }
+    setManualError('')
+    const name = manual.full_name.trim()
+    const job = manual.job_title.trim()
+    onEmployeeFound({
+      full_name: name, name, id_number: id, job_title: job, position: job,
+      mobile: manual.mobile.trim(), phone: manual.mobile.trim(), manual_entry: true,
+    })
+    setError('')
+    setNotFound(false)
+    setManualOpen(false)
   }
 
   return (
@@ -56,13 +86,34 @@ export default function EmployeeSearch({ onEmployeeFound, label = 'هوية ال
           type="button"
           onClick={handleSearch}
           disabled={loading}
-          className="shrink-0 min-h-11 bg-brand hover:bg-brand-mid text-white px-6 py-2 rounded-lg text-sm font-bold transition-colors disabled:opacity-60 disabled:cursor-wait"
+          className="btn-primary shrink-0 px-6"
         >
           {loading ? 'جاري البحث...' : 'بحث'}
         </button>
       </div>
       {error && (
         <p id={errorId} role="alert" className="mt-2 text-red-700 text-sm">{error}</p>
+      )}
+      {notFound && !manualOpen && (
+        <button type="button" onClick={() => setManualOpen(true)} className="btn-ghost mt-1 -ms-3">إدخال بيانات الموظف يدويًا</button>
+      )}
+      {manualOpen && (
+        <fieldset className="mt-3 border-t border-line pt-3">
+          <legend className="text-sm font-bold text-ink mb-2">إدخال يدوي (لا يُحفظ في قاعدة الموظفين)</legend>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label className="block text-sm"><span className="block font-bold mb-1">الاسم الكامل</span>
+              <input className="input" value={manual.full_name} onChange={e => setManual({ ...manual, full_name: e.target.value })} autoComplete="name" /></label>
+            <label className="block text-sm"><span className="block font-bold mb-1">الوظيفة</span>
+              <input className="input" value={manual.job_title} onChange={e => setManual({ ...manual, job_title: e.target.value })} /></label>
+            <label className="block text-sm"><span className="block font-bold mb-1">الجوال (اختياري)</span>
+              <input className="input" value={manual.mobile} onChange={e => setManual({ ...manual, mobile: e.target.value })} inputMode="tel" dir="ltr" /></label>
+          </div>
+          {manualError && <p role="alert" className="mt-2 text-red-700 text-sm">{manualError}</p>}
+          <div className="mt-3 flex gap-2">
+            <button type="button" onClick={applyManual} className="btn-primary">اعتماد البيانات</button>
+            <button type="button" onClick={() => setManualOpen(false)} className="btn-neutral">إلغاء</button>
+          </div>
+        </fieldset>
       )}
     </div>
   )

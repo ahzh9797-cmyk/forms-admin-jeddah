@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Form18Unified from './forms/Form18Unified'
 import Form19 from './forms/Form19'
 import Form21 from './forms/Form21'
@@ -6,6 +6,10 @@ import FormLeaveBalance from './forms/FormLeaveBalance'
 import FormSupervisorFaris from './forms/FormSupervisorFaris'
 import FormManagerFaris from './forms/FormManagerFaris'
 import ElectronicStatements from './forms/ElectronicStatements'
+import ManagerSignatureSetup from './forms/ManagerSignatureSetup'
+import AdminGate from './components/AdminGate'
+import { LOGIN_REQUIRED } from './lib/auth'
+import { supabase } from './lib/supabase'
 
 const FORMS = [
   { id: 'form18', number: '18', title: 'نموذج مساءلة تأخر / انصراف', description: 'مساءلة إلكترونية موحدة من الموظف حتى اعتماد المدير', icon: 'clock', component: Form18Unified },
@@ -15,6 +19,8 @@ const FORMS = [
   { id: 'supervisor-faris', number: null, title: 'تصحيح مشرف في فارس', description: 'طلب تصحيح بيانات موظف في نظام فارس (مشرف)', icon: 'userEdit', component: FormSupervisorFaris },
   { id: 'manager-faris', number: null, title: 'تصحيح مدير في فارس', description: 'طلب تصحيح بيانات موظف في نظام فارس (مدير)', icon: 'shield', component: FormManagerFaris },
   { id: 'electronic-statements', number: null, title: 'إدارة الإفادات الإلكترونية', description: 'إنشاء روابط الإفادات ومتابعة الردود والتوقيع الحي', icon: 'signature', component: ElectronicStatements },
+  // تسجيل التوقيع يتطلب حسابًا إداريًا، فلا يظهر إلا عند تفعيل تسجيل الدخول
+  { id: 'manager-signature', number: null, title: 'توقيع المدير المعتمد', description: 'تسجيل توقيع مدير المدرسة مرة واحدة ليُستدعى بالرقم السري في النماذج', icon: 'pen', component: ManagerSignatureSetup, requiresLogin: true },
 ]
 
 // أيقونات خطية موحدة لكل نموذج (بديل عن الألوان المتعددة)
@@ -25,6 +31,7 @@ const ICON_PATHS = {
   calendar: 'M8 3v4M16 3v4M4 9h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM8 13h3M8 16h6',
   userEdit: 'M10 11a4 4 0 100-8 4 4 0 000 8zM3 21v-1a6 6 0 016-6h2M15.5 20.5L21 15l-2-2-5.5 5.5-.5 2.5 2.5-.5z',
   shield: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3zM9 12l2 2 4-4',
+  pen: 'M15 4l5 5L9 20H4v-5L15 4zM13 6l5 5',
   signature: 'M3 17c3-6 5-9 7-9s-1 8 1 8 3-4 4-4 1 3 3 3h3M3 21h18',
 }
 const FormIcon = ({ name, className = 'w-6 h-6' }) => (
@@ -40,13 +47,39 @@ const ForwardIcon = () => (
   <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M15 6l-6 6 6 6" /></svg>
 )
 
+const VISIBLE_FORMS = FORMS.filter(form => !form.requiresLogin || LOGIN_REQUIRED)
+
+// روابط حقيقية لكل نموذج (#/f/<id>) ليعمل التحديث وزر الرجوع في المتصفح
+const formFromHash = () => {
+  const hash = window.location.hash
+  if (hash.startsWith('#/form18/')) return 'form18'
+  if (hash.startsWith('#/statement/')) return 'electronic-statements'
+  const id = hash.startsWith('#/f/') ? decodeURIComponent(hash.slice(4)) : null
+  return VISIBLE_FORMS.some(form => form.id === id) ? id : null
+}
+
 export default function App() {
   const publicStatementRoute = window.location.hash.startsWith('#/statement/')
   const publicForm18Route = window.location.hash.startsWith('#/form18/')
   const publicRoute = publicStatementRoute || publicForm18Route
-  const [activeForm, setActiveForm] = useState(publicForm18Route ? 'form18' : publicStatementRoute ? 'electronic-statements' : null)
+  const [activeForm, setActiveFormState] = useState(formFromHash)
   const current = activeForm ? FORMS.find(form => form.id === activeForm) : null
   const ActiveComponent = current?.component
+
+  useEffect(() => {
+    const onHash = () => { setActiveFormState(formFromHash()); window.scrollTo(0, 0) }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  useEffect(() => {
+    document.title = current ? `${current.title} | نظام النماذج الرسمية` : 'نظام النماذج الرسمية | إدارة التعليم بمحافظة جدة'
+  }, [current])
+
+  const setActiveForm = id => {
+    if (publicRoute) return
+    window.location.hash = id ? `#/f/${encodeURIComponent(id)}` : '#/'
+  }
 
   return (
     <div className="min-h-screen bg-surface" dir="rtl">
@@ -66,6 +99,7 @@ export default function App() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 py-6">
+        {publicRoute ? ActiveComponent && <ActiveComponent /> : <AdminGate>{session => (<>
         {!activeForm ? (
           <>
             <section className="mb-6">
@@ -74,7 +108,7 @@ export default function App() {
             </section>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {FORMS.map(form => (
+              {VISIBLE_FORMS.map(form => (
                 <button type="button" key={form.id} onClick={() => setActiveForm(form.id)} className="text-right bg-white border border-line hover:border-brand rounded-2xl p-5 shadow-sm hover:shadow-md transition-[border-color,box-shadow] duration-200 group flex gap-4 items-start">
                   <div className="bg-brand-soft text-brand rounded-xl p-2.5 shrink-0 group-hover:bg-brand group-hover:text-white transition-colors"><FormIcon name={form.icon} /></div>
                   <div className="min-w-0 flex-1">
@@ -89,6 +123,7 @@ export default function App() {
               ))}
             </div>
             <p className="mt-8 text-center text-xs text-ink-soft">تُجلب بيانات الموظفين تلقائيًا عند البحث برقم الهوية.</p>
+            {session && <div className="mt-2 text-center text-xs text-ink-soft">{session.user.email} · <button type="button" onClick={() => supabase.auth.signOut()} className="btn-ghost text-xs min-h-11">تسجيل الخروج</button></div>}
           </>
         ) : (
           <div>
@@ -96,6 +131,7 @@ export default function App() {
             {ActiveComponent && <ActiveComponent />}
           </div>
         )}
+        </>)}</AdminGate>}
       </main>
     </div>
   )

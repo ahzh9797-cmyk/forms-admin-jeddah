@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import FormHeader from '../components/FormHeader'
 import EmployeeSearch from '../components/EmployeeSearch'
+import ElectronicSignatures, { SignatureMark } from '../components/ElectronicSignatures'
 
 const CORRECTION_TYPES = [
   'تصحيح بيانات الحضور والانصراف',
@@ -14,8 +15,11 @@ const CORRECTION_TYPES = [
   'تصحيح تدريب ميداني',
 ]
 
+const SIGNATURE_ROLES = [{ key: 'employee', label: 'الموظف', mode: 'live' }, { key: 'manager', label: 'مدير المدرسة', mode: 'recall' }]
+
 export default function FormManagerFaris() {
   const [employee, setEmployee] = useState(null)
+  const [sigs, setSigs] = useState({})
   const [formData, setFormData] = useState({
     school: '',
     request_number: '',
@@ -89,6 +93,8 @@ export default function FormManagerFaris() {
       </div>
 
       {/* PRINTABLE FORM */}
+      <ElectronicSignatures roles={SIGNATURE_ROLES} value={sigs} onChange={setSigs} />
+
       <p className="no-print sm:hidden text-xs text-gray-600 mb-2">معاينة النموذج الرسمي: اسحب أفقيًا لعرضه كاملًا.</p>
       <div className="form-scroll">
       <div className="form-page official-form bg-white shadow-lg rounded-lg p-8 max-w-3xl mx-auto text-sm" style={{ direction: 'rtl' }}>
@@ -176,19 +182,19 @@ export default function FormManagerFaris() {
         <div className="grid grid-cols-3 gap-4 text-center text-xs border-t border-gray-300 pt-4">
           <div>
             <div className="font-bold mb-2">طالب التصحيح (الموظف)</div>
-            <div className="mb-6">التوقيع: ___________________</div>
-            <div>التاريخ: ___________</div>
+            {sigs.employee ? <SignatureMark entry={sigs.employee} label="توقيع الموظف" /> : <div className="mb-6">التوقيع: ___________________</div>}
+            <div>التاريخ: {sigs.employee ? `${sigs.employee.date}هـ` : '___________'}</div>
           </div>
           <div>
             <div className="font-bold mb-2">مدير المدرسة</div>
             <div className="text-xs text-gray-600 mb-1">{formData.manager_name || '___________________________'}</div>
-            <div className="mb-4">التوقيع: ___________________</div>
-            <div>التاريخ: ___________</div>
+            {sigs.manager ? <SignatureMark entry={sigs.manager} label="توقيع مدير المدرسة" /> : <div className="mb-4">التوقيع: ___________________</div>}
+            <div>التاريخ: {sigs.manager ? `${sigs.manager.date}هـ` : '___________'}</div>
           </div>
           <div>
             <div className="font-bold mb-2">ختم المدرسة</div>
             <div className="stamp-box mx-auto mb-1" style={{ width: 90, height: 80 }}>
-              <span className="text-gray-300 text-xs">الختم الرسمي</span>
+              <span className="text-gray-500 text-xs">الختم الرسمي</span>
             </div>
           </div>
         </div>

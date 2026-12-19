@@ -4,6 +4,8 @@
 
 p { text-wrap: pretty; }
 
+input::placeholder, textarea::placeholder { color: #66736B; opacity: 1; }
+
 body {
   direction: rtl;
   font-family: 'Tajawal', 'IBM Plex Sans Arabic', system-ui, sans-serif;

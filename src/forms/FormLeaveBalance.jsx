@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import FormHeader from '../components/FormHeader'
 import EmployeeSearch from '../components/EmployeeSearch'
+import ElectronicSignatures, { SignatureMark } from '../components/ElectronicSignatures'
 import { currentAcademicYear } from '../lib/hijri'
 
 const LEAVE_TYPES = [
@@ -12,8 +13,11 @@ const LEAVE_TYPES = [
   { id: 'accompanying', label: 'إجازة مرافقة', entitlement: 30 },
 ]
 
+const SIGNATURE_ROLES = [{ key: 'employee', label: 'الموظف', mode: 'live' }, { key: 'manager', label: 'مدير المدرسة', mode: 'recall' }]
+
 export default function FormLeaveBalance() {
   const [employee, setEmployee] = useState(null)
+  const [sigs, setSigs] = useState({})
   const [year, setYear] = useState(currentAcademicYear)
   const [school, setSchool] = useState('')
   const [leaveData, setLeaveData] = useState(
@@ -53,6 +57,8 @@ export default function FormLeaveBalance() {
       </div>
 
       {/* PRINTABLE FORM */}
+      <ElectronicSignatures roles={SIGNATURE_ROLES} value={sigs} onChange={setSigs} />
+
       <p className="no-print sm:hidden text-xs text-gray-600 mb-2">معاينة النموذج الرسمي: اسحب أفقيًا لعرضه كاملًا.</p>
       <div className="form-scroll">
       <div className="form-page official-form bg-white shadow-lg rounded-lg p-8 max-w-4xl mx-auto text-sm" style={{ direction: 'rtl' }}>
@@ -143,8 +149,8 @@ export default function FormLeaveBalance() {
         <div className="grid grid-cols-3 gap-6 text-center text-xs border-t border-gray-300 pt-4">
           <div>
             <div className="font-bold mb-8">توقيع الموظف</div>
-            <div className="border-b border-gray-500 mb-1">___________________</div>
-            <div>التاريخ: ___________</div>
+            {sigs.employee ? <SignatureMark entry={sigs.employee} label="توقيع الموظف" /> : <div className="border-b border-gray-500 mb-1">___________________</div>}
+            <div>التاريخ: {sigs.employee ? `${sigs.employee.date}هـ` : '___________'}</div>
           </div>
           <div>
             <div className="font-bold mb-8">وكيل المدرسة</div>
@@ -154,9 +160,9 @@ export default function FormLeaveBalance() {
           <div>
             <div className="font-bold mb-4">مدير المدرسة</div>
             <div className="stamp-box mx-auto mb-1" style={{ width: 90, height: 70 }}>
-              <span className="text-gray-300 text-xs">الختم الرسمي</span>
+              <span className="text-gray-500 text-xs">الختم الرسمي</span>
             </div>
-            <div className="border-b border-gray-500">___________________</div>
+            {sigs.manager ? <SignatureMark entry={sigs.manager} label="توقيع مدير المدرسة" /> : <div className="border-b border-gray-500">___________________</div>}
           </div>
         </div>
       </div>

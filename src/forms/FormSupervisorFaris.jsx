@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import FormHeader from '../components/FormHeader'
 import EmployeeSearch from '../components/EmployeeSearch'
+import ElectronicSignatures, { SignatureMark } from '../components/ElectronicSignatures'
 
 const CORRECTION_TYPES = [
   'تصحيح بصمة الحضور',
@@ -13,8 +14,11 @@ const CORRECTION_TYPES = [
   'إضافة سجل مفقود',
 ]
 
+const SIGNATURE_ROLES = [{ key: 'employee', label: 'الموظف', mode: 'live' }, { key: 'supervisor', label: 'المشرف المنفذ', mode: 'live' }, { key: 'manager', label: 'مدير المدرسة', mode: 'recall' }]
+
 export default function FormSupervisorFaris() {
   const [employee, setEmployee] = useState(null)
+  const [sigs, setSigs] = useState({})
   const [formData, setFormData] = useState({
     school: '',
     request_date: new Date().toLocaleDateString('ar-SA'),
@@ -73,6 +77,8 @@ export default function FormSupervisorFaris() {
       </div>
 
       {/* PRINTABLE FORM */}
+      <ElectronicSignatures roles={SIGNATURE_ROLES} value={sigs} onChange={setSigs} />
+
       <p className="no-print sm:hidden text-xs text-gray-600 mb-2">معاينة النموذج الرسمي: اسحب أفقيًا لعرضه كاملًا.</p>
       <div className="form-scroll">
       <div className="form-page official-form bg-white shadow-lg rounded-lg p-8 max-w-3xl mx-auto text-sm" style={{ direction: 'rtl' }}>
@@ -151,21 +157,21 @@ export default function FormSupervisorFaris() {
         <div className="grid grid-cols-3 gap-6 text-center text-xs border-t border-gray-300 pt-4">
           <div>
             <div className="font-bold mb-2">طالب التصحيح (الموظف)</div>
-            <div className="mb-6">التوقيع: ___________________</div>
-            <div>التاريخ: ___________</div>
+            {sigs.employee ? <SignatureMark entry={sigs.employee} label="توقيع الموظف" /> : <div className="mb-6">التوقيع: ___________________</div>}
+            <div>التاريخ: {sigs.employee ? `${sigs.employee.date}هـ` : '___________'}</div>
           </div>
           <div>
             <div className="font-bold mb-2">المشرف المنفذ</div>
             <div className="text-xs text-gray-600 mb-1">{formData.supervisor_name || '___________________________'}</div>
-            <div className="mb-4">التوقيع: ___________________</div>
-            <div>التاريخ: ___________</div>
+            {sigs.supervisor ? <SignatureMark entry={sigs.supervisor} label="توقيع المشرف" /> : <div className="mb-4">التوقيع: ___________________</div>}
+            <div>التاريخ: {sigs.supervisor ? `${sigs.supervisor.date}هـ` : '___________'}</div>
           </div>
           <div>
             <div className="font-bold mb-2">اعتماد مدير المدرسة</div>
             <div className="stamp-box mx-auto mb-1" style={{ width: 90, height: 70 }}>
-              <span className="text-gray-300 text-xs">الختم الرسمي</span>
+              <span className="text-gray-500 text-xs">الختم الرسمي</span>
             </div>
-            <div className="border-b border-gray-500">___________________</div>
+            {sigs.manager ? <SignatureMark entry={sigs.manager} label="توقيع مدير المدرسة" /> : <div className="border-b border-gray-500">___________________</div>}
           </div>
         </div>
       </div>
